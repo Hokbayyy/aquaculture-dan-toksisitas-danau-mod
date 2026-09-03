@@ -100,10 +100,13 @@
                 return optional($timestampOf($item))->timestamp ?? 0;
             })->first();
 
+            $wqiEval = \App\Services\WaterQualityCalculator::evaluate($reading);
+
             return [
                 'device' => $device,
                 'reading' => $reading,
                 'status' => $evaluateReading($reading),
+                'wqi' => $wqiEval,
                 'timestamp' => $timestampOf($reading),
             ];
         })->values();
@@ -463,8 +466,9 @@
         .aq-metrics {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-            margin-top: 20px;
+            gap: 20px;
+            margin-top: 28px;
+            margin-bottom: 32px;
         }
 
         .aq-metric-card,
@@ -1391,6 +1395,244 @@
                 height: 196px;
             }
         }
+
+        /* ── Early Warning & Audio Siren Alarm System ── */
+        .aq-alert-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 20px;
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .aq-alert-status-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #1F2937;
+        }
+
+        .aq-radar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10B981;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .aq-radar-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(16, 185, 129, 0.5);
+            animation: aq-radar-pulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes aq-radar-pulse {
+            0% { transform: scale(0.6); opacity: 1; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        .aq-alert-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .aq-control-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #E5E7EB;
+            background: #F9FAFB;
+            color: #374151;
+        }
+
+        .aq-control-btn:hover {
+            background: #F3F4F6;
+            color: #111827;
+        }
+
+        .aq-control-btn.active {
+            background: #ECFDF5;
+            color: #065F00;
+            border-color: #A7F3D0;
+        }
+
+        .aq-control-btn.playing {
+            background: #FEF2F2;
+            color: #DC2626;
+            border-color: #FECDD3;
+        }
+
+        /* Urgent Emergency Alarm Banner */
+        .aq-emergency-banner {
+            display: none;
+            background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 50%, #B91C1C 100%);
+            border: 2px solid #EF4444;
+            border-radius: 20px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.35);
+            animation: aq-emergency-glow 1.5s infinite alternate;
+        }
+
+        .aq-emergency-banner.show {
+            display: block;
+        }
+
+        @keyframes aq-emergency-glow {
+            0% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+            100% { box-shadow: 0 0 35px rgba(239, 68, 68, 0.85); }
+        }
+
+        .aq-emergency-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .aq-emergency-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .aq-emergency-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #FEE2E2;
+            flex-shrink: 0;
+            animation: aq-danger-shake 0.8s infinite;
+        }
+
+        @keyframes aq-danger-shake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-10deg); }
+            40% { transform: rotate(10deg); }
+            60% { transform: rotate(-6deg); }
+            80% { transform: rotate(6deg); }
+        }
+
+        .aq-emergency-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .aq-btn-silence {
+            background: #FFFFFF;
+            color: #991B1B;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .aq-btn-silence:hover {
+            background: #FEE2E2;
+        }
+
+        /* ── WQI & Lake Toxicity Index Card ── */
+        .aq-wqi-panel {
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #E5E7EB;
+            margin-top: 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            animation: aq-rise 0.7s ease both;
+        }
+
+        .aq-wqi-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 990px) {
+            .aq-wqi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .aq-wqi-hero-card {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            border-radius: 20px;
+            padding: 22px;
+            color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .aq-wqi-hero-card::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .aq-subscore-item {
+            margin-bottom: 12px;
+        }
+
+        .aq-subscore-bar-bg {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .aq-subscore-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.8s ease;
+        }
     </style>
 
     <div class="aq-page">
@@ -1401,6 +1643,66 @@
                     {{ session('status') ?? session('success') }}
                 </div>
             @endif
+
+            <!-- 🚨 Emergency Critical Alert Banner (Dynamic) -->
+            <div id="aquaEmergencyBanner" class="aq-emergency-banner" role="alert">
+                <div class="aq-emergency-flex">
+                    <div class="aq-emergency-info">
+                        <div class="aq-emergency-icon">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="bg-white/20 text-white text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full tracking-wider border border-white/30">
+                                    {{ __('ui.risk_critical') }}
+                                </span>
+                                <strong id="emergencyTitle" class="text-lg font-extrabold text-white tracking-tight">
+                                    {{ __('ui.critical_alert_detected') }}
+                                </strong>
+                            </div>
+                            <p id="emergencyDesc" class="text-sm text-red-100 font-medium m-0">
+                                {{ __('ui.critical_alert_desc') }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="aq-emergency-actions">
+                        <button type="button" onclick="window.AquaAlert?.stopAlarm()" class="aq-btn-silence">
+                            <i class="fa-solid fa-volume-xmark mr-1.5 text-red-600"></i> {{ __('ui.silence_alarm') }}
+                        </button>
+                        <a id="emergencyDeviceLink" href="{{ route('devices.index') }}" class="aq-btn aq-btn-secondary text-xs py-2 px-4 border-white/40">
+                            <i class="fa-solid fa-arrow-right mr-1"></i> {{ __('ui.view_device_telemetry') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🎛️ IoT Early Warning & Audio Siren Control Bar -->
+            <div class="aq-alert-bar">
+                <div class="aq-alert-status-left">
+                    <div class="aq-radar-dot"></div>
+                    <span>{{ __('ui.early_warning_system') }} · <span class="text-emerald-700 font-bold">{{ __('ui.alarm_system_live') }}</span></span>
+                </div>
+
+                <div class="aq-alert-controls">
+                    <!-- Notification Permission Button -->
+                    <button type="button" id="btnPushPermission" onclick="window.AquaAlert?.requestNotificationPermission()" class="aq-control-btn">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="txtPushPermission">{{ __('ui.enable_push') }}</span>
+                    </button>
+
+                    <!-- Sound Alarm Toggle -->
+                    <button type="button" id="btnSoundToggle" onclick="toggleAquaSound()" class="aq-control-btn active">
+                        <i id="iconSoundToggle" class="fa-solid fa-volume-high text-emerald-600"></i>
+                        <span id="txtSoundToggle">{{ __('ui.sound_active') }}</span>
+                    </button>
+
+                    <!-- Siren Sound Test -->
+                    <button type="button" onclick="window.AquaAlert?.testAlarm()" class="aq-control-btn text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100" title="{{ __('ui.test_alarm') }}">
+                        <i class="fa-solid fa-play text-blue-600"></i>
+                        <span>{{ __('ui.test_alarm') }}</span>
+                    </button>
+                </div>
+            </div>
 
             <section class="aq-hero">
                 <div class="aq-hero-video" aria-hidden="true">
@@ -1421,6 +1723,9 @@
                             <i class="fa-solid fa-plus mr-1"></i> {{ __('ui.add_device') }}
                         </button>
                         <a href="{{ route('devices.index') }}" class="aq-btn aq-btn-secondary">{{ __('ui.manage_devices') }}</a>
+                        <a href="{{ route('user.reports') }}" class="aq-btn aq-btn-secondary" style="background: rgba(255,255,255,0.18);">
+                            <i class="fa-solid fa-file-export mr-1 text-emerald-300"></i> {{ __('ui.reports_and_export') }}
+                        </a>
                     </div>
                 </div>
 
@@ -1492,6 +1797,145 @@
                     <div class="aq-metric-value">{{ $avgTempRaw !== null ? $formatMetric($avgTempRaw, 1, ' C') : '--' }}</div>
                     <div class="aq-metric-foot">{{ __('ui.avg_temp_desc') }}</div>
                 </article>
+            </section>
+
+            <!-- 🌊 Comprehensive Water Quality Index (WQI) & Lake Toxicity Panel -->
+            @php
+                $primaryWqi = $primaryCard ? ($primaryCard['wqi'] ?? \App\Services\WaterQualityCalculator::evaluate($primaryCard['reading'])) : \App\Services\WaterQualityCalculator::evaluate(null);
+            @endphp
+            <section class="aq-wqi-panel">
+                <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700">
+                                <i class="fa-solid fa-droplet text-sm"></i>
+                            </span>
+                            <h2 class="text-xl font-extrabold text-gray-900 tracking-tight m-0">{{ __('ui.wqi_title') }} & {{ __('ui.toxicity_index') }}</h2>
+                        </div>
+                        <p class="text-xs text-gray-500 m-0">{{ __('ui.wqi_score_desc') }}</p>
+                    </div>
+
+                    @if ($primaryWqi['has_data'])
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide {{ $primaryWqi['badge_class'] }}">
+                            <span class="w-2 h-2 rounded-full {{ $primaryWqi['tone'] === 'good' ? 'bg-emerald-500' : ($primaryWqi['tone'] === 'watch' ? 'bg-amber-500' : 'bg-rose-500') }}"></span>
+                            {{ $primaryWqi['category_label'] }}
+                        </span>
+                    @endif
+                </div>
+
+                <div class="aq-wqi-grid">
+                    <!-- Left: Hero Aggregate Gauge Cards -->
+                    <div class="aq-wqi-hero-card">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">
+                                {{ $primaryCard ? $primaryCard['device']->name : 'Stasiun Pemantau' }}
+                            </span>
+                            <span class="text-[11px] text-slate-300 bg-white/10 px-2 py-0.5 rounded font-medium">
+                                {{ $primaryWqi['has_data'] ? 'Weighted Arithmetic Index' : 'Standby' }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3.5 my-2">
+                            <div class="bg-white/10 rounded-2xl p-3.5 border border-white/10 text-center">
+                                <span class="text-[11px] uppercase font-bold text-emerald-300 block mb-1">Skor WQI Air</span>
+                                <strong class="text-3xl font-extrabold text-white tracking-tight">
+                                    {{ $primaryWqi['has_data'] ? $primaryWqi['wqi'] : '--' }}
+                                </strong>
+                                <span class="text-[10px] text-slate-300 block mt-0.5">/ 100 (Optimal)</span>
+                            </div>
+
+                            <div class="bg-white/10 rounded-2xl p-3.5 border border-white/10 text-center">
+                                <span class="text-[11px] uppercase font-bold text-rose-300 block mb-1">Skor Toksisitas</span>
+                                <strong class="text-3xl font-extrabold {{ $primaryWqi['toxicity_score'] > 50 ? 'text-rose-400' : ($primaryWqi['toxicity_score'] > 20 ? 'text-amber-300' : 'text-emerald-300') }} tracking-tight">
+                                    {{ $primaryWqi['has_data'] ? $primaryWqi['toxicity_score'] : '--' }}
+                                </strong>
+                                <span class="text-[10px] text-slate-300 block mt-0.5">/ 100 (Batas Bahaya: >50)</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-white/10 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-info text-emerald-400 text-sm mt-0.5 flex-shrink-0"></i>
+                            <p class="text-xs text-slate-200 leading-relaxed m-0">
+                                {{ $primaryWqi['action_hint'] }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Sub-Index Breakdown per Sensor -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-xs font-bold uppercase text-slate-600 tracking-wider m-0">
+                                {{ __('ui.parameter_breakdown') }}
+                            </h4>
+                            <span class="text-[11px] text-slate-500 font-medium">Kualitas Sub-Index</span>
+                        </div>
+
+                        @if ($primaryWqi['has_data'] && count($primaryWqi['sub_indices']) > 0)
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
+                                @foreach ($primaryWqi['sub_indices'] as $key => $sub)
+                                    <div class="aq-subscore-item">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="font-semibold text-slate-700">{{ $sub['name'] }}: <strong class="text-slate-900">{{ $sub['val'] }} {{ $sub['unit'] }}</strong></span>
+                                            <span class="font-bold {{ $sub['status'] === 'good' ? 'text-emerald-600' : ($sub['status'] === 'watch' ? 'text-amber-600' : 'text-rose-600') }}">
+                                                {{ $sub['score'] }}%
+                                            </span>
+                                        </div>
+                                        <div class="aq-subscore-bar-bg">
+                                            <div class="aq-subscore-bar-fill {{ $sub['status'] === 'good' ? 'bg-emerald-500' : ($sub['status'] === 'watch' ? 'bg-amber-500' : 'bg-rose-500') }}" style="width: {{ $sub['score'] }}%;"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="py-6 text-center text-slate-400 text-xs">
+                                <i class="fa-solid fa-chart-simple text-2xl mb-1.5 text-slate-300 block"></i>
+                                {{ __('ui.no_data_yet') }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- ⚡ Actionable Insights & Instant Mitigations -->
+                @if ($primaryWqi['has_data'] && !empty($primaryWqi['insights']))
+                    <div class="mt-5 pt-5 border-t border-slate-200">
+                        <div class="flex items-center justify-between flex-wrap gap-2 mb-3.5">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-100 text-amber-800">
+                                    <i class="fa-solid fa-bolt-lightning text-xs"></i>
+                                </span>
+                                <h3 class="text-sm font-bold text-slate-800 tracking-tight m-0">
+                                    {{ __('ui.actionable_insights') }}
+                                </h3>
+                            </div>
+                            <span class="text-[11px] text-slate-500 font-semibold bg-slate-100 px-2.5 py-0.5 rounded-full">
+                                {{ count($primaryWqi['insights']) }} Rekomendasi Lapangan
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            @foreach ($primaryWqi['insights'] as $insight)
+                                <div class="flex items-start gap-3 p-3.5 rounded-xl border transition-all duration-200 {{ $insight['severity'] === 'danger' ? 'bg-rose-50/80 border-rose-200' : ($insight['severity'] === 'warning' ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/80 border-emerald-200') }}">
+                                    <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 {{ $insight['icon_bg'] }}">
+                                        <i class="{{ $insight['icon'] }} text-base"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border {{ $insight['badge_class'] }}">
+                                                {{ $insight['urgency'] }}
+                                            </span>
+                                            <span class="text-xs font-bold text-slate-900 truncate">
+                                                {{ $insight['title'] }}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-slate-700 leading-relaxed m-0 font-medium">
+                                            {{ $insight['action'] }}
+                                        </p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </section>
 
             <section class="aq-main-grid">
@@ -2094,5 +2538,134 @@
                 }
             });
         }
+
+        // ─────────────────────────────────────────────────────────────
+        // 🚨 AquaSmart Audio Siren & Push Notification UI Controller
+        // ─────────────────────────────────────────────────────────────
+        function toggleAquaSound() {
+            if (!window.AquaAlert) return;
+            window.AquaAlert.setSoundEnabled(!window.AquaAlert.soundEnabled);
+        }
+
+        function updateAlertUI(detail) {
+            const btnSound = document.getElementById('btnSoundToggle');
+            const txtSound = document.getElementById('txtSoundToggle');
+            const iconSound = document.getElementById('iconSoundToggle');
+
+            const btnPush = document.getElementById('btnPushPermission');
+            const txtPush = document.getElementById('txtPushPermission');
+
+            const emergencyBanner = document.getElementById('aquaEmergencyBanner');
+            const emergencyTitle = document.getElementById('emergencyTitle');
+            const emergencyDesc = document.getElementById('emergencyDesc');
+            const emergencyLink = document.getElementById('emergencyDeviceLink');
+
+            // Sound button state
+            if (btnSound && txtSound && iconSound) {
+                if (detail.soundEnabled) {
+                    btnSound.classList.add('active');
+                    if (detail.isAlarmPlaying) {
+                        btnSound.classList.add('playing');
+                        txtSound.textContent = '{{ __('ui.stop_alarm') }}';
+                        iconSound.className = 'fa-solid fa-volume-high text-red-600 animate-pulse';
+                    } else {
+                        btnSound.classList.remove('playing');
+                        txtSound.textContent = '{{ __('ui.sound_active') }}';
+                        iconSound.className = 'fa-solid fa-volume-high text-emerald-600';
+                    }
+                } else {
+                    btnSound.classList.remove('active', 'playing');
+                    txtSound.textContent = '{{ __('ui.sound_muted') }}';
+                    iconSound.className = 'fa-solid fa-volume-xmark text-slate-400';
+                }
+            }
+
+            // Push notification button state
+            if (btnPush && txtPush) {
+                const perm = detail.notificationPermission;
+                if (perm === 'granted') {
+                    btnPush.classList.add('active');
+                    btnPush.classList.remove('text-red-700', 'bg-red-50', 'border-red-200');
+                    txtPush.textContent = '{{ __('ui.push_active') }}';
+                    btnPush.onclick = null;
+                } else if (perm === 'denied') {
+                    btnPush.classList.remove('active');
+                    btnPush.classList.add('text-red-700', 'bg-red-50', 'border-red-200');
+                    txtPush.textContent = '{{ __('ui.push_blocked') }}';
+                } else if (perm === 'unsupported') {
+                    btnPush.style.display = 'none';
+                } else {
+                    btnPush.classList.remove('active');
+                    txtPush.textContent = '{{ __('ui.enable_push') }}';
+                }
+            }
+
+            // Emergency banner display
+            if (emergencyBanner && detail.criticalAlerts && detail.criticalAlerts.length > 0) {
+                const alert = detail.criticalAlerts[0];
+                emergencyBanner.classList.add('show');
+                if (emergencyTitle) {
+                    emergencyTitle.textContent = `{{ __('ui.risk_critical') }}: ${alert.deviceName} (${alert.deviceCode})`;
+                }
+                if (emergencyDesc) {
+                    emergencyDesc.textContent = `Lokasi: ${alert.location} — Masalah terdeteksi: ${alert.issues.join(' · ')}. Segera lakukan intervensi atau nyalakan aerator.`;
+                }
+                if (emergencyLink && alert.deviceId) {
+                    emergencyLink.href = `/user/devices/${alert.deviceId}`;
+                }
+            } else if (emergencyBanner && (!detail.criticalAlerts || detail.criticalAlerts.length === 0)) {
+                emergencyBanner.classList.remove('show');
+            }
+        }
+
+        window.addEventListener('aqua:state-changed', (e) => {
+            updateAlertUI(e.detail);
+        });
+
+        // Initialize with initial server-rendered device cards
+        document.addEventListener('DOMContentLoaded', () => {
+            @php
+                $initialServerDevices = $deviceCards->map(function ($c) {
+                    return [
+                        'device' => [
+                            'id' => $c['device']->id,
+                            'name' => $c['device']->name,
+                            'device_code' => $c['device']->device_code,
+                            'location' => $c['device']->location,
+                        ],
+                        'reading' => $c['reading'] ? [
+                            'id' => $c['reading']->id,
+                            'reading_time' => optional($c['reading']->reading_time)->format('Y-m-d H:i:s'),
+                            'water_temperature' => $c['reading']->water_temperature,
+                            'ph' => $c['reading']->ph,
+                            'dissolved_oxygen' => $c['reading']->dissolved_oxygen,
+                            'turbidity_ntu' => $c['reading']->turbidity_ntu,
+                            'risk_level' => $c['reading']->risk_level,
+                            'tds_ppm' => $c['reading']->tds_ppm,
+                            'ec_s_m' => $c['reading']->ec_s_m,
+                            'orp_mv' => $c['reading']->orp_mv,
+                        ] : null,
+                    ];
+                })->values();
+            @endphp
+
+            const initialData = @json($initialServerDevices);
+            if (window.AquaAlert && initialData.length > 0) {
+                const alerts = window.AquaAlert.evaluateTelemetry(initialData);
+                if (alerts.length > 0) {
+                    window.AquaAlert.processLiveAlerts(alerts);
+                }
+            }
+
+            // Sync initial button states
+            if (window.AquaAlert) {
+                updateAlertUI({
+                    soundEnabled: window.AquaAlert.soundEnabled,
+                    isAlarmPlaying: window.AquaAlert.isAlarmPlaying,
+                    notificationPermission: window.AquaAlert.notificationPermission,
+                    criticalAlerts: window.AquaAlert.criticalReadings
+                });
+            }
+        });
     </script>
 </x-app-layout>

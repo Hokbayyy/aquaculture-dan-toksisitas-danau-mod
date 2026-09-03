@@ -55,4 +55,22 @@ class SensorReading extends Model
     {
         return $this->belongsTo(Device::class);
     }
+
+    /**
+     * Get aggregate Water Quality Index (WQI) and Lake Toxicity assessment.
+     */
+    public function getWaterQualityAttribute(): array
+    {
+        return \App\Services\WaterQualityCalculator::evaluate($this);
+    }
+
+    public function getWqiScoreAttribute(): float
+    {
+        return $this->water_quality['wqi'] ?? 0.0;
+    }
+
+    public function getToxicityScoreAttribute(): float
+    {
+        return $this->water_quality['toxicity_score'] ?? 0.0;
+    }
 }

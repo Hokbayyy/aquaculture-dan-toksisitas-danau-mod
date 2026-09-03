@@ -2,54 +2,56 @@
     <x-slot name="title">{{ $device->name }} ({{ $device->device_code }}) — Telemetri Sensor Real-Time</x-slot>
 
     @php
-        $formatMetric = function ($value, $decimals = 1, $suffix = '') {
-            if ($value === null) {
-                return '--';
-            }
-            $formatted = number_format((float) $value, $decimals);
-            $formatted = rtrim(rtrim($formatted, '0'), '.');
-            return $formatted . $suffix;
-        };
+    $formatMetric = function ($value, $decimals = 1, $suffix = '') {
+    if ($value === null) {
+    return '--';
+    }
+    $formatted = number_format((float) $value, $decimals);
+    $formatted = rtrim(rtrim($formatted, '0'), '.');
+    return $formatted . $suffix;
+    };
 
-        $latestChartPoint = $chartLama->last();
-        $latestSync = $latestChartPoint?->reading_time?->format('d M Y H:i') ?? '--';
-        $rowCount = $combinedReadings->total();
-        $pageFirstItem = $combinedReadings->firstItem() ?? 0;
-        $pageLastItem = $combinedReadings->lastItem() ?? 0;
+    $latestChartPoint = $chartLama->last();
+    $latestSync = $latestChartPoint?->reading_time?->format('d M Y H:i') ?? '--';
+    $rowCount = $combinedReadings->total();
+    $pageFirstItem = $combinedReadings->firstItem() ?? 0;
+    $pageLastItem = $combinedReadings->lastItem() ?? 0;
 
-        $resolveRiskTone = function ($risk) {
-            if ($risk === null) {
-                return [
-                    'label' => __('ui.risk_not_assessed'),
-                    'class' => 'bg-slate-100 text-slate-700 border border-slate-200',
-                    'score' => '--',
-                ];
-            }
+    $resolveRiskTone = function ($risk) {
+    if ($risk === null) {
+    return [
+    'label' => __('ui.risk_not_assessed'),
+    'class' => 'bg-slate-100 text-slate-700 border border-slate-200',
+    'score' => '--',
+    ];
+    }
 
-            $score = number_format((float) $risk * 100, 0) . '%';
+    $score = number_format((float) $risk * 100, 0) . '%';
 
-            if ($risk >= 0.7) {
-                return [
-                    'label' => __('ui.risk_critical'),
-                    'class' => 'bg-red-50 text-red-700 border border-red-200',
-                    'score' => $score,
-                ];
-            }
+    if ($risk >= 0.7) {
+    return [
+    'label' => __('ui.risk_critical'),
+    'class' => 'bg-red-50 text-red-700 border border-red-200',
+    'score' => $score,
+    ];
+    }
 
-            if ($risk >= 0.35) {
-                return [
-                    'label' => __('ui.risk_warning'),
-                    'class' => 'bg-amber-50 text-amber-700 border border-amber-200',
-                    'score' => $score,
-                ];
-            }
+    if ($risk >= 0.35) {
+    return [
+    'label' => __('ui.risk_warning'),
+    'class' => 'bg-amber-50 text-amber-700 border border-amber-200',
+    'score' => $score,
+    ];
+    }
 
-            return [
-                'label' => __('ui.risk_optimal'),
-                'class' => 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]',
-                'score' => $score,
-            ];
-        };
+    return [
+    'label' => __('ui.risk_optimal'),
+    'class' => 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]',
+    'score' => $score,
+    ];
+    };
+
+    $deviceWqi = \App\Services\WaterQualityCalculator::evaluate($latestChartPoint ?? null);
     @endphp
 
     <style>
@@ -194,20 +196,54 @@
                 </div>
 
                 @if (count($notifications) === 0)
-                    <p class="text-xs text-[#9CA3AF] font-medium flex items-center gap-2 pl-9">
-                        <i class="fa-regular fa-circle-check text-sm text-[#10B981]"></i>
-                        {{ __('ui.no_alerts') }}
-                    </p>
+                <p class="text-xs text-[#9CA3AF] font-medium flex items-center gap-2 pl-9">
+                    <i class="fa-regular fa-circle-check text-sm text-[#10B981]"></i>
+                    {{ __('ui.no_alerts') }}
+                </p>
                 @else
-                    <ul class="space-y-1.5 pl-9 mt-2">
-                        @foreach ($notifications as $notification)
-                            <li class="flex items-center gap-2 text-xs font-semibold text-[#B91C1C]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444] flex-shrink-0"></span>
-                                {{ $notification }}
-                            </li>
-                        @endforeach
-                    </ul>
+                <ul class="space-y-1.5 pl-9 mt-2">
+                    @foreach ($notifications as $notification)
+                    <li class="flex items-center gap-2 text-xs font-semibold text-[#B91C1C]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#EF4444] flex-shrink-0"></span>
+                        {{ $notification }}
+                    </li>
+                    @endforeach
+                </ul>
                 @endif
+            </div>
+
+            {{-- Quick Export Toolbar for this Station --}}
+            <div class="flex items-center justify-between flex-wrap gap-3 mb-6 bg-white p-3.5 rounded-2xl border border-[#E5E7EB] shadow-sm">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 text-xs">
+                        <i class="fa-solid fa-file-export"></i>
+                    </span>
+                    <span class="text-xs font-bold text-gray-800">{{ __('ui.export_quick_action') }}</span>
+                    <span class="text-[11px] text-gray-500">({{ $device->name }})</span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <a href="{{ route('user.reports.export.csv', ['device_id' => $device->id, 'range' => '7d']) }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-100 transition-all">
+                        <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                        <span>CSV</span>
+                    </a>
+                    <a href="{{ route('user.reports.export.excel', ['device_id' => $device->id, 'range' => '7d']) }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-100 transition-all">
+                        <i class="fa-solid fa-file-excel text-emerald-700"></i>
+                        <span>Excel</span>
+                    </a>
+                    <a href="{{ route('user.reports.print-pdf', ['device_id' => $device->id, 'range' => '7d']) }}" target="_blank"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-all shadow-sm shadow-blue-500/20">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>{{ __('ui.print_pdf_report') }}</span>
+                    </a>
+                    <a href="{{ route('user.reports', ['device_id' => $device->id]) }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-black transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        <span>{{ __('ui.reports_and_export') }}</span>
+                    </a>
+                </div>
             </div>
 
             {{-- 3. TREND MONITOR HERO SECTION (Screenshot 2 Match) --}}
@@ -227,6 +263,21 @@
 
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="trend-meta-card">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">{{ __('ui.wqi_title') }}</span>
+                            <strong class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">
+                                {{ $deviceWqi['has_data'] ? $deviceWqi['wqi'] . '/100' : '--' }}
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ml-1 inline-block {{ $deviceWqi['badge_class'] }}">
+                                    {{ $deviceWqi['category_label'] }}
+                                </span>
+                            </strong>
+                        </div>
+                        <div class="trend-meta-card">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-200 block">{{ __('ui.toxicity_index') }}</span>
+                            <strong class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">
+                                {{ $deviceWqi['has_data'] ? $deviceWqi['toxicity_score'] . '/100' : '--' }}
+                            </strong>
+                        </div>
+                        <div class="trend-meta-card">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">{{ __('ui.last_sync') }}</span>
                             <strong class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">{{ $latestSync }}</strong>
                         </div>
@@ -239,6 +290,39 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- ⚡ Actionable Insights Panel for This Station --}}
+                @if ($deviceWqi['has_data'] && !empty($deviceWqi['insights']))
+                <div class="mb-6 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
+                    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <div class="flex items-center gap-2 text-white">
+                            <span class="w-6 h-6 rounded-md bg-amber-400/20 text-amber-300 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-bolt-lightning"></i>
+                            </span>
+                            <h3 class="text-sm font-extrabold m-0 text-white tracking-tight">{{ __('ui.actionable_insights') }}</h3>
+                        </div>
+                        <span class="text-xs text-blue-100 font-medium">Stasiun: {{ $device->name }}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        @foreach ($deviceWqi['insights'] as $insight)
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-white/95 border border-white/40 shadow-sm">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 {{ $insight['icon_bg'] }}">
+                                <i class="{{ $insight['icon'] }} text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border {{ $insight['badge_class'] }}">
+                                        {{ $insight['urgency'] }}
+                                    </span>
+                                    <strong class="text-xs text-gray-900 truncate">{{ $insight['title'] }}</strong>
+                                </div>
+                                <p class="text-xs text-gray-700 m-0 leading-relaxed">{{ $insight['action'] }}</p>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
 
                 {{-- Metric Chart Grid --}}
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -424,7 +508,7 @@
                 {{-- Table Head Label Row --}}
                 <div class="hidden xl:grid grid-cols-12 gap-3 px-4 pb-3 text-[11px] font-extrabold text-[#94A3B8] uppercase tracking-wider">
                     <div class="col-span-3">READING #</div>
-                    <div class="col-span-6 grid grid-cols-7 gap-2 text-center">
+                    <div class="col-span-7 grid grid-cols-7 gap-2 text-center">
                         <div>TEMP</div>
                         <div>PH</div>
                         <div>DO</div>
@@ -434,113 +518,102 @@
                         <div>ORP</div>
                     </div>
                     <div class="col-span-2 text-center">STATUS</div>
-                    <div class="col-span-1 text-center">ACTIONS</div>
                 </div>
 
                 {{-- Reading Row Cards --}}
                 <div class="space-y-3">
                     @forelse($combinedReadings as $index => $reading)
-                        @php
-                            $readingTime = $reading->reading_time ? \Carbon\Carbon::parse($reading->reading_time) : null;
-                            $riskTone = $resolveRiskTone($reading->risk_level);
-                            $displayIndex = $pageFirstItem + $index;
-                        @endphp
+                    @php
+                    $readingTime = $reading->reading_time ? \Carbon\Carbon::parse($reading->reading_time) : null;
+                    $riskTone = $resolveRiskTone($reading->risk_level);
+                    $displayIndex = $pageFirstItem + $index;
+                    @endphp
 
-                        <div class="sensor-row-card">
-                            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                                {{-- 1. Reading Info --}}
-                                <div class="flex items-start gap-3 xl:w-[26%] min-w-0">
-                                    <span class="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] font-extrabold text-sm flex items-center justify-center flex-shrink-0">
-                                        {{ str_pad((string) $displayIndex, 2, '0', STR_PAD_LEFT) }}
+                    <div class="sensor-row-card">
+                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                            {{-- 1. Reading Info --}}
+                            <div class="flex items-start gap-3 xl:w-[28%] min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] font-extrabold text-sm flex items-center justify-center flex-shrink-0">
+                                    {{ str_pad((string) $displayIndex, 2, '0', STR_PAD_LEFT) }}
+                                </span>
+                                <div class="min-w-0">
+                                    <strong class="text-sm font-bold text-[#111827] truncate block">{{ $device->name }}</strong>
+                                    <span class="text-xs text-[#64748B] block mt-0.5">
+                                        {{ $readingTime ? $readingTime->format('d M Y') : '--' }} · {{ $readingTime ? $readingTime->format('H:i:s') : '--' }}
                                     </span>
-                                    <div class="min-w-0">
-                                        <strong class="text-sm font-bold text-[#111827] truncate block">{{ $device->name }}</strong>
-                                        <span class="text-xs text-[#64748B] block mt-0.5">
-                                            {{ $readingTime ? $readingTime->format('d M Y') : '--' }} · {{ $readingTime ? $readingTime->format('H:i:s') : '--' }}
+                                    <span class="text-[11px] font-mono text-[#94A3B8] block">{{ $device->device_code }}</span>
+                                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                                        <span class="text-[10px] font-semibold text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md">
+                                            Env {{ $formatMetric($reading->env_temperature ?? null, 1, ' °C') }}
                                         </span>
-                                        <span class="text-[11px] font-mono text-[#94A3B8] block">{{ $device->device_code }}</span>
-                                        <div class="flex flex-wrap gap-1.5 mt-1.5">
-                                            <span class="text-[10px] font-semibold text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md">
-                                                Env {{ $formatMetric($reading->env_temperature ?? null, 1, ' °C') }}
-                                            </span>
-                                            <span class="text-[10px] font-semibold text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md">
-                                                TDS EC Mod {{ $formatMetric($reading->tds_ec_mod ?? null, 1, ' mg/L') }}
-                                            </span>
-                                        </div>
+                                        <span class="text-[10px] font-semibold text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md">
+                                            TDS EC Mod {{ $formatMetric($reading->tds_ec_mod ?? null, 1, ' mg/L') }}
+                                        </span>
                                     </div>
-                                </div>
-
-                                {{-- 2. 7 Parameter Metric Pills --}}
-                                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 flex-1 min-w-0">
-                                    {{-- Water Temp --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">WATER</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->water_temperature, 1, ' °C') }}</span>
-                                    </div>
-
-                                    {{-- Acidity (pH) --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">ACIDITY</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->ph, 1) }}</span>
-                                    </div>
-
-                                    {{-- Oxygen (DO) --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">OXYGEN</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->dissolved_oxygen, 1, ' mg/L') }}</span>
-                                    </div>
-
-                                    {{-- Clarity (Turbidity) --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">CLARITY</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->turbidity_ntu, 1, ' NTU') }}</span>
-                                    </div>
-
-                                    {{-- Conduct (EC) --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">CONDUCT</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->ec_s_m, 4, ' us/m') }}</span>
-                                    </div>
-
-                                    {{-- Solid (TDS) --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">SOLID</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->tds_ppm, 0, ' ppm') }}</span>
-                                    </div>
-
-                                    {{-- Redox (ORP) --}}
-                                    <div class="sensor-param-pill">
-                                        <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">REDOX</span>
-                                        <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->orp_mv, 0, ' mV') }}</span>
-                                    </div>
-                                </div>
-
-                                {{-- 3. Status --}}
-                                <div class="flex flex-col items-center justify-center min-w-[90px]">
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold {{ $riskTone['class'] }}">
-                                        {{ $riskTone['label'] }}
-                                    </span>
-                                    <span class="text-[11px] text-[#64748B] font-semibold mt-1">
-                                        {{ $riskTone['score'] }} {{ __('ui.risk') }}
-                                    </span>
-                                </div>
-
-                                {{-- 4. Actions --}}
-                                <div class="flex flex-col gap-1.5 min-w-[80px]">
-                                    <a href="#trend-monitor" class="px-3.5 py-1.5 rounded-xl bg-[#0B141A] hover:bg-[#1E293B] text-white text-xs font-bold text-center shadow-sm transition">
-                                        {{ __('ui.chart') }}
-                                    </a>
-                                    <a href="#device-top" class="px-3 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] text-xs font-bold text-center transition">
-                                        {{ __('ui.top') }}
-                                    </a>
                                 </div>
                             </div>
+
+                            {{-- 2. 7 Parameter Metric Pills --}}
+                            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 flex-1 min-w-0">
+                                {{-- Water Temp --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">WATER</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->water_temperature, 1, ' °C') }}</span>
+                                </div>
+
+                                {{-- Acidity (pH) --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">ACIDITY</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->ph, 1) }}</span>
+                                </div>
+
+                                {{-- Oxygen (DO) --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">OXYGEN</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->dissolved_oxygen, 1, ' mg/L') }}</span>
+                                </div>
+
+                                {{-- Clarity (Turbidity) --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">CLARITY</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->turbidity_ntu, 1, ' NTU') }}</span>
+                                </div>
+
+                                {{-- Conduct (EC) --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">CONDUCT</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->ec_s_m, 4, ' us/m') }}</span>
+                                </div>
+
+                                {{-- Solid (TDS) --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">SOLID</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->tds_ppm, 0, ' ppm') }}</span>
+                                </div>
+
+                                {{-- Redox (ORP) --}}
+                                <div class="sensor-param-pill">
+                                    <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">REDOX</span>
+                                    <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">{{ $formatMetric($reading->orp_mv, 0, ' mV') }}</span>
+                                </div>
+                            </div>
+
+                            {{-- 3. Status --}}
+                            <div class="flex flex-col items-center justify-center min-w-[100px]">
+                                <span class="px-3.5 py-1 rounded-full text-xs font-bold {{ $riskTone['class'] }}">
+                                    {{ $riskTone['label'] }}
+                                </span>
+                                <span class="text-[11px] text-[#64748B] font-semibold mt-1">
+                                    {{ $riskTone['score'] }} {{ __('ui.risk') }}
+                                </span>
+                            </div>
                         </div>
+                    </div>
                     @empty
-                        <div class="py-16 text-center text-[#9CA3AF] border border-dashed border-[#E2E8F0] rounded-2xl">
-                            <i class="fa-solid fa-chart-line text-3xl mb-2 text-[#CBD5E1] block"></i>
-                            {{ __('ui.no_sensor_readings') }}
-                        </div>
+                    <div class="py-16 text-center text-[#9CA3AF] border border-dashed border-[#E2E8F0] rounded-2xl">
+                        <i class="fa-solid fa-chart-line text-3xl mb-2 text-[#CBD5E1] block"></i>
+                        {{ __('ui.no_sensor_readings') }}
+                    </div>
                     @endforelse
                 </div>
 
@@ -558,9 +631,9 @@
                 </div>
 
                 @if ($combinedReadings->hasPages())
-                    <div class="mt-4">
-                        {{ $combinedReadings->onEachSide(1)->links() }}
-                    </div>
+                <div class="mt-4">
+                    {{ $combinedReadings->onEachSide(1)->links() }}
+                </div>
                 @endif
             </section>
 
@@ -610,24 +683,39 @@
                         mode: 'index'
                     },
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: false
+                        },
                         tooltip: {
                             backgroundColor: 'rgba(15, 23, 42, 0.92)',
                             padding: 10,
                             displayColors: false,
-                            titleFont: { size: 11, weight: 'bold' },
-                            bodyFont: { size: 12 }
+                            titleFont: {
+                                size: 11,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 12
+                            }
                         }
                     },
                     scales: {
-                        x: { display: false, grid: { display: false } },
+                        x: {
+                            display: false,
+                            grid: {
+                                display: false
+                            }
+                        },
                         y: {
                             beginAtZero: config.beginAtZero ?? true,
                             min: config.min,
                             max: config.max,
                             ticks: {
                                 color: '#94A3B8',
-                                font: { size: 10, weight: '600' },
+                                font: {
+                                    size: 10,
+                                    weight: '600'
+                                },
                                 padding: 6
                             },
                             grid: {

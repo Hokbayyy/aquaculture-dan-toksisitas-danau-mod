@@ -227,4 +227,54 @@ public function show($deviceId, Request $request)
 
         return response()->json($readings);
     }
+
+    /**
+     * Return live status of all devices belonging to the authenticated user for real-time alerts.
+     */
+    public function liveTelemetryStatus()
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['error' => 'Unauthenticated'], 401);
+        }
+
+        $devices = $user->devices()
+            ->with(['readings' => function ($q) {
+                $q->latest('reading_time')->limit(1);
+            }])
+            ->get()
+            ->map(function ($device) {
+                $latest = $device->readings->first();
+                return [
+                    'device' => [
+                        'id' => $device->id,
+                        'name' => $device->name,
+                        'device_code' => $device->device_code,
+                        'location' => $device->location,
+                    ],
+                    'reading' => $latest ? [
+                        'id' => $latest->id,
+                        'reading_time' => optional($latest->reading_time)->format('Y-m-d H:i:s'),
+                        'time_ago' => optional($latest->reading_time)->diffForHumans(),
+                        'env_temperature' => $latest->env_temperature,
+                        'water_temperature' => $latest->water_temperature,
+                        'ph' => $latest->ph,
+                        'dissolved_oxygen' => $latest->dissolved_oxygen,
+                        'turbidity_ntu' => $latest->turbidity_ntu,
+                        'ec_s_m' => $latest->ec_s_m,
+                        'tds_ppm' => $latest->tds_ppm,
+                        'tds_ec_mod' => $latest->tds_ec_mod,
+                        'orp_mv' => $latest->orp_mv,
+                        'risk_level' => $latest->risk_level,
+                        'water_quality' => \App\Services\WaterQualityCalculator::evaluate($latest),
+                    ] : null,
+                ];
+            });
+
+        return response()->json([
+            'status' => 'success',
+            'server_time' => now()->toIso8601String(),
+            'devices' => $devices,
+        ]);
+    }
 }

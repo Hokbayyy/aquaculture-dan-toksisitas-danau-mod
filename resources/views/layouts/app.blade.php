@@ -51,7 +51,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased text-[#111827] bg-[#F8F9FA] min-h-screen selection:bg-[#0AB600] selection:text-white">
-    <div class="min-h-screen bg-[#F8F9FA]">
+    <div class="min-h-screen bg-[#F8F9FA] flex flex-col justify-between">
         @include('layouts.navigation')
 
         <!-- Page Heading -->
@@ -64,12 +64,21 @@
         @endisset
 
         <!-- Page Content -->
-        <main>
+        <main class="flex-1">
             {{ $slot }}
         </main>
+
+        <!-- Global Footer -->
+        @include('layouts.footer')
     </div>
+
+    <!-- 🤖 Floating AI Copilot Widget (Global Bottom-Right) -->
+    <x-ai-floating-widget />
 
     <!-- Bootstrap JS + Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AquaSmart IoT Audio Siren & Push Notification Engine -->
+    <script src="{{ asset('js/aqua-alert.js') }}"></script>
 </body>
 </html>

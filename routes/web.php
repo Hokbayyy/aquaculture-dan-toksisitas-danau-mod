@@ -77,6 +77,29 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::put('/user/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
     Route::delete('/user/devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
 
+    Route::get('/user/telemetry/live-status', [DeviceController::class, 'liveTelemetryStatus'])->name('user.telemetry.live-status');
+
+    // Reports & Data Export Center
+    Route::get('/user/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('user.reports');
+    Route::get('/user/reports/export/csv', [\App\Http\Controllers\ReportController::class, 'exportCsv'])->name('user.reports.export.csv');
+    Route::get('/user/reports/export/excel', [\App\Http\Controllers\ReportController::class, 'exportExcel'])->name('user.reports.export.excel');
+    Route::get('/user/reports/print-pdf', [\App\Http\Controllers\ReportController::class, 'printPdf'])->name('user.reports.print-pdf');
+
+    // 🤖 AquaSmart AI - Gemini Limnology & Aquaculture Intelligence
+    Route::get('/user/ai-consultant', [\App\Http\Controllers\GeminiAiController::class, 'index'])->name('user.ai.index');
+    Route::post('/user/ai/chat', [\App\Http\Controllers\GeminiAiController::class, 'chat'])->name('user.ai.chat');
+    Route::post('/user/ai/diagnose', [\App\Http\Controllers\GeminiAiController::class, 'diagnose'])->name('user.ai.diagnose');
+    Route::post('/user/ai/analyze-anomaly', [\App\Http\Controllers\GeminiAiController::class, 'analyzeAnomaly'])->name('user.ai.analyze-anomaly');
+    Route::post('/user/ai/test-connection', [\App\Http\Controllers\GeminiAiController::class, 'testConnection'])->name('user.ai.test-connection');
+    Route::post('/user/ai/save-settings', [\App\Http\Controllers\GeminiAiController::class, 'saveSettings'])->name('user.ai.save-settings');
+
+    Route::get('/user/panduan', function () {
+        return view('user.guide');
+    })->name('user.guide');
+    Route::get('/user/guide', function () {
+        return redirect()->route('user.guide');
+    });
+
     // Fallback redirect for /devices -> /user/devices
     Route::get('/devices', function () {
         return redirect()->route('devices.index');

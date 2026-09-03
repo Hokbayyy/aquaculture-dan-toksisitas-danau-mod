@@ -263,4 +263,105 @@ return [
     'fish_weight_optional' => 'Fish Weight (optional)',
     'fish_count_optional' => 'Fish Count (optional)',
     'notes' => 'Notes',
+
+    // Alarm & Push Notifications
+    'early_warning_system' => 'IoT Early Warning System',
+    'sound_alarm' => 'Sound Alarm',
+    'sound_active' => 'Alarm Active',
+    'sound_muted' => 'Alarm Muted',
+    'test_alarm' => 'Test Siren Alarm',
+    'stop_alarm' => 'Stop Alarm',
+    'push_notification' => 'Browser Notifications',
+    'push_active' => 'Notifications Active',
+    'enable_push' => 'Enable Notifications',
+    'push_blocked' => 'Notifications Blocked',
+    'push_unsupported' => 'Browser Unsupported',
+    'critical_alert_detected' => 'Critical Water Parameter Detected!',
+    'critical_alert_desc' => 'Unsafe water conditions detected requiring immediate intervention.',
+    'immediate_action_recommended' => 'Recommended Immediate Actions',
+    'silence_alarm' => 'Silence Siren',
+    'view_device_telemetry' => 'Inspect Station Sensors',
+    'alarm_system_live' => 'Critical Watch Radar Active',
+
+    // WQI & Lake Toxicity Index
+    'wqi_title' => 'Water Quality Index (WQI)',
+    'toxicity_index' => 'Lake Toxicity Score',
+    'toxicity_score_desc' => 'Lake toxicity evaluated from aggregate physical-chemical water parameters (0–100).',
+    'wqi_score_desc' => 'Overall water health aggregate score based on Weighted Arithmetic Index.',
+    'wqi_pristine' => 'Pristine / Excellent',
+    'wqi_moderate' => 'Slightly Polluted',
+    'wqi_toxic' => 'Critically Toxic / Hazardous',
+    'wqi_hint_pristine' => 'Water quality is pristine. Aquatic ecosystem & fish biomass are in optimal condition.',
+    'wqi_hint_moderate' => 'Water quality is declining. Monitor dissolved oxygen and enhance water circulation.',
+    'wqi_hint_toxic' => 'Critical toxicity danger! Immediate aeration or water exchange required to prevent fish mortality.',
+    'water_health_gauge' => 'Water Health & Toxicity Levels',
+    'parameter_breakdown' => 'Sensor Sub-Index Breakdown',
+
+    // Actionable Insights & Mitigations
+    'actionable_insights' => 'Intelligent Actionable Insights',
+    'actionable_insights_desc' => 'Automated field mitigation guidelines generated from live telemetry sensor anomalies.',
+    'urgency_emergency' => 'Emergency Action',
+    'urgency_warning' => 'Attention Required',
+    'urgency_optimal' => 'Optimal Condition',
+
+    'insight_ammonia_title' => 'Toxic Free Ammonia (NH3) Danger!',
+    'insight_ammonia_action' => 'Combination of high pH and warm temperature exponentially elevates toxic unionized ammonia. Cease feeding immediately today, perform a 20-30% gradual fresh water exchange, and apply nitrifying probiotics.',
+
+    'insight_anoxic_title' => 'Severe Anoxia & Toxic H2S Gas Danger!',
+    'insight_anoxic_action' => 'Severe anaerobic sludge decomposition detected at the bottom. Turn on bottom diffuser aerators/paddlewheels immediately at full power and siphon bottom sludge.',
+
+    'insight_do_critical_title' => 'Critical Oxygen Asphyxia! Activate Aerators Immediately',
+    'insight_do_critical_action' => 'DO level is critical (:val mg/L < 3.0). High fish mortality risk. Turn on all paddlewheels / aerators immediately, stop feeding temporarily, and supply fresh water.',
+
+    'insight_do_warning_title' => 'Oxygen Declining, Increase Aeration',
+    'insight_do_warning_action' => 'DO level (:val mg/L) is below the optimal 5.0 mg/L threshold. Activate secondary aerators and reduce feed ration by 25% to stabilize dissolved oxygen.',
+
+    'insight_ph_low_title' => 'Water Too Acidic! Apply Agricultural Lime',
+    'insight_ph_low_action' => 'pH level (:val) is below safe limits. Broadcast agricultural dolomite lime (CaCO3) at 20–40 g/m³ evenly to restore alkalinity and buffer pH.',
+
+    'insight_ph_high_title' => 'Water Too Alkaline! Neutralize pH',
+    'insight_ph_high_action' => 'pH level (:val) exceeds 8.5 threshold. Apply humic acid or molasses and circulate fresh water to control excessive microalgal blooms.',
+
+    'insight_turbidity_high_title' => 'High Turbidity! Inspect Filtration & Bottom Sludge',
+    'insight_turbidity_high_action' => 'Turbidity (:val NTU) is elevated due to suspended solids or excess feed. Clean mechanical filters, minimize pond sediment disturbance, and siphon detritus.',
+
+    'insight_orp_low_title' => 'Low Redox Potential! Apply Probiotics',
+    'insight_orp_low_action' => 'ORP (:val mV) indicates a reducing/anaerobic environment. Apply beneficial probiotic bacteria (Bacillus sp.) and boost deep aeration.',
+
+    'insight_temp_high_title' => 'High Water Temperature, Boost Circulation',
+    'insight_temp_high_action' => 'Elevated temperature (:val °C) reduces oxygen solubility. Increase paddlewheel aeration and install shade nets (paranet) if possible.',
+
+    'insight_temp_low_title' => 'Low Water Temperature, Reduce Feed Portion',
+    'insight_temp_low_action' => 'Temperature (:val °C) is below ideal. Fish metabolic rate drops significantly, reduce feed dosage to prevent uneaten feed decomposition.',
+
+    'insight_tds_high_title' => 'Excessive Dissolved Solids / Mineral Concentration',
+    'insight_tds_high_action' => 'TDS level (:val ppm) is elevated. Perform bottom drain purge and introduce fresh water.',
+
+    'insight_all_optimal_title' => 'All Water Parameters in Pristine Balance',
+    'insight_all_optimal_action' => 'Physical and chemical parameters are fully balanced and highly conducive to fish growth. Proceed with standard scheduled feeding and routine maintenance.',
+
+    // Reports & Export Center
+    'reports_and_export' => 'Reports & Data Export Center',
+    'reports_desc' => 'Download sensor telemetry history and comprehensive water quality reports in CSV, Excel, and official PDF formats.',
+    'print_pdf_report' => 'Print PDF Report',
+    'filter_data' => 'Filter Period & Station',
+    'station_or_device' => 'Monitoring Station',
+    'all_stations' => 'All Stations',
+    'time_range' => 'Time Range',
+    'start_date' => 'Start Date',
+    'end_date' => 'End Date',
+    'total_records' => 'Total Sensor Records',
+    'sensor_telemetry_history' => 'Telemetry Sensor Measurement Log',
+    'export_quick_action' => 'Quick Export',
+
+    // 🤖 AquaSmart AI Consultant & Gemini Intelligence
+    'ai_consultant_title' => 'AquaSmart AI Limnologist',
+    'ai_consultant_subtitle' => 'Google Gemini powered AI assistant grounded with live lake & aquaculture IoT telemetry.',
+    'ai_run_health_audit' => 'Lake Health Audit',
+    'ai_ask_placeholder' => 'Ask water analysis, feeding adjustment, or lime dosage...',
+    'ai_station_context' => 'Station Telemetry Context',
+    'ai_live_connected' => 'Connected to Live IoT Telemetry',
+    'ai_clear_history' => 'Clear Conversation',
+    'ai_copy_reply' => 'Copy Reply',
+    'ai_copied' => 'Copied!',
 ];

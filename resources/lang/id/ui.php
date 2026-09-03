@@ -263,4 +263,105 @@ return [
     'fish_weight_optional' => 'Berat Ikan (opsional)',
     'fish_count_optional' => 'Jumlah Ikan (opsional)',
     'notes' => 'Catatan',
+
+    // Alarm & Push Notifications
+    'early_warning_system' => 'Sistem Peringatan Dini IoT',
+    'sound_alarm' => 'Alarm Suara',
+    'sound_active' => 'Alarm Aktif',
+    'sound_muted' => 'Alarm Disenyapkan',
+    'test_alarm' => 'Tes Suara Alarm',
+    'stop_alarm' => 'Matikan Alarm',
+    'push_notification' => 'Notifikasi Browser',
+    'push_active' => 'Notifikasi Aktif',
+    'enable_push' => 'Aktifkan Notifikasi',
+    'push_blocked' => 'Notifikasi Diblokir',
+    'push_unsupported' => 'Browser Tidak Didukung',
+    'critical_alert_detected' => 'Peringatan Parameter Air Kritis!',
+    'critical_alert_desc' => 'Terdeteksi kondisi air tidak aman yang membutuhkan tindakan penanganan segera.',
+    'immediate_action_recommended' => 'Rekomendasi Tindakan Segera',
+    'silence_alarm' => 'Senyapkan Sirene',
+    'view_device_telemetry' => 'Periksa Sensor Stasiun',
+    'alarm_system_live' => 'Radar Pemantauan Kritis Aktif',
+
+    // WQI & Lake Toxicity Index
+    'wqi_title' => 'Indeks Kualitas Air (WQI)',
+    'toxicity_index' => 'Skor Toksisitas Danau',
+    'toxicity_score_desc' => 'Tingkat toksisitas danau dihitung dari parameter fisika-kimia perairan (0–100).',
+    'wqi_score_desc' => 'Skor agregat kesehatan kualitas air berbasis Weighted Arithmetic Index.',
+    'wqi_pristine' => 'Sangat Sehat',
+    'wqi_moderate' => 'Tercemar Ringan',
+    'wqi_toxic' => 'Tercemar Berat / Beracun',
+    'wqi_hint_pristine' => 'Kualitas perairan sangat prima. Ekosistem dan biota ikan dalam kondisi optimal.',
+    'wqi_hint_moderate' => 'Kualitas air mulai menurun. Perlu pengawasan pada DO dan sirkulasi air.',
+    'wqi_hint_toxic' => 'Bahaya toksisitas tinggi! Segera lakukan aerasi darurat atau pergantian air.',
+    'water_health_gauge' => 'Kesehatan Air & Tingkat Toksisitas',
+    'parameter_breakdown' => 'Rincian Skor Sub-Indeks Sensor',
+
+    // Actionable Insights & Mitigations
+    'actionable_insights' => 'Rekomendasi Aksi Cepat Cerdas',
+    'actionable_insights_desc' => 'Panduan tindakan lapangan terotomasi berdasarkan pembacaan anomali sensor.',
+    'urgency_emergency' => 'Tindakan Darurat',
+    'urgency_warning' => 'Perlu Perhatian',
+    'urgency_optimal' => 'Kondisi Prima',
+
+    'insight_ammonia_title' => 'Bahaya Toksisitas Amonia Bebas (NH3)!',
+    'insight_ammonia_action' => 'Kombinasi pH tinggi dan suhu hangat meningkatkan amonia beracun secara eksponensial. Segera kurangi/hentikan pakan ikan hari ini, lakukan pergantian air 20-30% secara bertahap, dan aplikasikan probiotik pengurai nitrifikasi.',
+
+    'insight_anoxic_title' => 'Bahaya Deoksigenasi & Gas Beracun H2S!',
+    'insight_anoxic_action' => 'Kondisi anaerobik parah terdeteksi di dasar perairan. Hidupkan kincir air/aerator diffuser dasar segera dengan daya maksimal dan kurangi endapan lumpur organik.',
+
+    'insight_do_critical_title' => 'Asfiksia Oksigen! Nyalakan Aerator Segera',
+    'insight_do_critical_action' => 'Kadar DO sangat kritis (:val mg/L < 3.0). Ikan berisiko mati lemas. Segera nyalakan semua kincir air / blower aerator, hentikan pakan sementara, dan alirkan air baru.',
+
+    'insight_do_warning_title' => 'Oksigen Menurun, Tambah Aerasi',
+    'insight_do_warning_action' => 'Kadar DO (:val mg/L) di bawah batas optimal 5.0 mg/L. Nyalakan kincir air pendukung dan kurangi takaran pakan 25% untuk menjaga stabilitas oksigen.',
+
+    'insight_ph_low_title' => 'Air Terlalu Asam! Lakukan Pengapuran',
+    'insight_ph_low_action' => 'Nilai pH (:val) terlalu rendah. Aplikasikan kapur pertanian (Dolomit / CaCO3) dosis 20–40 gr/m³ secara merata untuk menaikkan alkalinitas dan pH.',
+
+    'insight_ph_high_title' => 'Air Terlalu Basa! Netralisir pH',
+    'insight_ph_high_action' => 'Nilai pH (:val) melebihi batas toleransi 8.5. Berikan asam humat atau molase (tetes tebu) dan lakukan sirkulasi air segar untuk menstabilkan mikroalga.',
+
+    'insight_turbidity_high_title' => 'Kekeruhan Tinggi! Periksa Filter & Lumpur',
+    'insight_turbidity_high_action' => 'Kekeruhan (:val NTU) tinggi akibat partikel tersuspensi atau pakan berlebih. Bersihkan media filter mekanis, kurangi pengadukan dasar kolam, dan lakukan siphon kotoran.',
+
+    'insight_orp_low_title' => 'Potensial Redoks Rendah! Berikan Probiotik',
+    'insight_orp_low_action' => 'ORP (:val mV) menunjukkan lingkungan reduktif/anaerob. Aplikasikan bakteri probiotik pengurai (Bacillus sp.) dan tingkatkan aerasi dasar.',
+
+    'insight_temp_high_title' => 'Suhu Air Panas, Tingkatkan Sirkulasi',
+    'insight_temp_high_action' => 'Suhu (:val °C) tinggi menyebabkan kelarutan oksigen menurun. Tingkatkan aerasi kincir dan pasang peneduh (paranet) jika memungkinkan.',
+
+    'insight_temp_low_title' => 'Suhu Dingin, Kurangi Porsi Pakan',
+    'insight_temp_low_action' => 'Suhu (:val °C) di bawah ideal. Laju metabolisme ikan menurun drastis, kurangi dosis pakan agar tidak mengendap dan membusuk.',
+
+    'insight_tds_high_title' => 'Mineral/TDS Terlalu Pekat',
+    'insight_tds_high_action' => 'Kandungan TDS (:val ppm) tinggi. Lakukan pembuangan air dasar dan penambahan air tawar bersih.',
+
+    'insight_all_optimal_title' => 'Seluruh Parameter Air dalam Kondisi Prima',
+    'insight_all_optimal_action' => 'Parameter fisika-kimia perairan seimbang dan sangat kondusif untuk pertumbuhan biota ikan. Lanjutkan jadwal pemeliharaan dan pakan rutin.',
+
+    // Reports & Export Center
+    'reports_and_export' => 'Pusat Laporan & Ekspor Data',
+    'reports_desc' => 'Unduh riwayat sensor dan laporan komprehensif mutu perairan dalam format CSV, Excel, dan PDF resmi.',
+    'print_pdf_report' => 'Cetak Laporan PDF',
+    'filter_data' => 'Filter Periode & Stasiun',
+    'station_or_device' => 'Stasiun Pemantau',
+    'all_stations' => 'Semua Stasiun',
+    'time_range' => 'Rentang Waktu',
+    'start_date' => 'Tanggal Mulai',
+    'end_date' => 'Tanggal Akhir',
+    'total_records' => 'Total Data Sensor',
+    'sensor_telemetry_history' => 'Log Riwayat Pengukuran Telemetri',
+    'export_quick_action' => 'Ekspor Cepat Data',
+
+    // 🤖 AquaSmart AI Consultant & Gemini Intelligence
+    'ai_consultant_title' => 'AquaSmart AI Limnologist',
+    'ai_consultant_subtitle' => 'Asisten kecerdasan buatan terintegrasi telemetri IoT danau dan perikanan berbasis Google Gemini.',
+    'ai_run_health_audit' => 'Audit Kesehatan Danau',
+    'ai_ask_placeholder' => 'Tanyakan analisa perairan, takaran pakan, atau dosis kapur...',
+    'ai_station_context' => 'Konteks Telemetri Stasiun',
+    'ai_live_connected' => 'Terhubung ke Telemetri IoT Real-time',
+    'ai_clear_history' => 'Hapus Percakapan',
+    'ai_copy_reply' => 'Salin Jawaban',
+    'ai_copied' => 'Tersalin!',
 ];

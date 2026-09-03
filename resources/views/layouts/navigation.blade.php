@@ -619,6 +619,9 @@
             <a href="{{ route('devices.index') }}" class="aq-topnav__link {{ request()->routeIs('devices.*') ? 'is-active' : '' }}">
                 {{ __('navigation.devices') }}
             </a>
+            <a href="{{ route('user.reports') }}" class="aq-topnav__link {{ request()->routeIs('user.reports*') ? 'is-active' : '' }}">
+                {{ __('navigation.reports') }}
+            </a>
         </div>
 
         <div class="aq-topnav__actions">
@@ -806,6 +809,32 @@
                             <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
                         </a>
 
+                        <a href="{{ route('user.ai.index') }}" class="aq-topnav__account-link">
+                            <span class="aq-topnav__account-link-main">
+                                <span class="aq-topnav__account-link-icon text-[#0AB600] bg-[#0AB600]/10">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                                </span>
+                                <span class="aq-topnav__account-link-copy">
+                                    <strong>{{ __('navigation.ai_consultant') }}</strong>
+                                    <span>Asisten AI Limnologi & Analisis IoT</span>
+                                </span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                        </a>
+
+                        <a href="{{ route('user.guide') }}" class="aq-topnav__account-link">
+                            <span class="aq-topnav__account-link-main">
+                                <span class="aq-topnav__account-link-icon">
+                                    <i class="fa-solid fa-book-open text-xs"></i>
+                                </span>
+                                <span class="aq-topnav__account-link-copy">
+                                    <strong>{{ __('navigation.guide') }}</strong>
+                                    <span>Panduan penggunaan & instruksi sistem</span>
+                                </span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                        </a>
+
                         <form method="POST" action="{{ route('logout') }}" class="mt-1">
                             @csrf
                             <button type="submit" class="aq-topnav__account-link aq-topnav__account-linkbtn">
@@ -865,6 +894,18 @@
             <a href="{{ route('devices.index') }}" class="aq-topnav__mobile-link {{ request()->routeIs('devices.*') ? 'is-active' : '' }}">
                 <i class="fa-solid fa-microchip text-sm {{ request()->routeIs('devices.*') ? 'text-[#0AB600]' : 'text-gray-400' }}"></i>
                 <span>{{ __('navigation.devices') }}</span>
+            </a>
+            <a href="{{ route('user.reports') }}" class="aq-topnav__mobile-link {{ request()->routeIs('user.reports*') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-file-export text-sm {{ request()->routeIs('user.reports*') ? 'text-[#0AB600]' : 'text-gray-400' }}"></i>
+                <span>{{ __('navigation.reports') }}</span>
+            </a>
+            <a href="{{ route('user.ai.index') }}" class="aq-topnav__mobile-link {{ request()->routeIs('user.ai.*') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-wand-magic-sparkles text-sm text-purple-500"></i>
+                <span class="font-bold text-purple-700">{{ __('navigation.ai_consultant') }}</span>
+            </a>
+            <a href="{{ route('user.guide') }}" class="aq-topnav__mobile-link {{ request()->routeIs('user.guide') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-book-open text-sm {{ request()->routeIs('user.guide') ? 'text-[#0AB600]' : 'text-gray-400' }}"></i>
+                <span>{{ __('navigation.guide') }}</span>
             </a>
         </div>
 
