@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use App\Http\Requests\StoreDeviceRequest;
 use App\Models\SensorReading;
+use App\Models\DeviceCalibration;
+use App\Services\SensorCalibrationService;
+use Illuminate\Support\Facades\DB;
 
 class DeviceController extends Controller
 {
@@ -62,6 +65,9 @@ public function show($deviceId, Request $request)
     if ($device->user_id !== Auth::id()) {
         abort(403, 'Unauthorized');
     }
+
+    $activeCalibration = $device->activeCalibration;
+    $calibrations = $device->calibrations()->latest('calibrated_at')->limit(10)->get();
 
     $chartLama = \App\Models\SensorReading::where('device_id', $device->id)
         ->latest('reading_time')
@@ -153,11 +159,47 @@ public function show($deviceId, Request $request)
 
     return view('devices.show', compact(
         'device',
+        'activeCalibration',
+        'calibrations',
         'combinedReadings',
         'notifications',
         'chartLama',
         'chartBaru'
     ));
+}
+
+public function storeCalibration(Request $request, Device $device)
+{
+    abort_unless($device->user_id === Auth::id(), 403);
+
+    $rules = [
+        'notes' => 'nullable|string|max:1000',
+        'calibrated_at' => 'required|date',
+    ];
+
+    foreach (SensorCalibrationService::FIELDS as $field) {
+        $rules["settings.{$field}.slope"] = 'required|numeric|gt:0|lte:10';
+        $rules["settings.{$field}.offset"] = 'required|numeric|between:-10000,10000';
+    }
+
+    $validated = $request->validate($rules);
+    $settings = SensorCalibrationService::normalizeSettings($validated['settings']);
+
+    DB::transaction(function () use ($device, $settings, $validated) {
+        $device->calibrations()->whereNull('deactivated_at')->update([
+            'deactivated_at' => now(),
+        ]);
+
+        DeviceCalibration::create([
+            'device_id' => $device->id,
+            'user_id' => Auth::id(),
+            'settings' => $settings,
+            'notes' => $validated['notes'] ?? null,
+            'calibrated_at' => $validated['calibrated_at'],
+        ]);
+    });
+
+    return redirect()->route('devices.show', $device)->with('success', 'Kalibrasi sensor berhasil disimpan dan akan diterapkan pada data berikutnya.');
 }
 
     public function edit(Device $device)

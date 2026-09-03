@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * 
@@ -52,6 +53,16 @@ class Device extends Model
     public function readings()
     {
         return $this->hasMany(SensorReading::class);
+    }
+
+    public function calibrations(): HasMany
+    {
+        return $this->hasMany(DeviceCalibration::class);
+    }
+
+    public function activeCalibration()
+    {
+        return $this->hasOne(DeviceCalibration::class)->whereNull('deactivated_at')->latestOfMany('calibrated_at');
     }
 
         public function sensorReadings()

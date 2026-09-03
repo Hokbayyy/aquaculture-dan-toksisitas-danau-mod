@@ -186,6 +186,84 @@
                 </div>
             </div>
 
+            {{-- SENSOR CALIBRATION --}}
+            <section id="sensor-calibration" class="mb-6 rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                            <i class="fa-solid fa-sliders"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-base font-bold text-[#111827]">Kalibrasi Sensor</h2>
+                            <p class="text-xs text-[#64748B]">Koreksi linear diterapkan pada data baru dari perangkat ini.</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1.5 rounded-full {{ $activeCalibration ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-50 text-slate-600 border border-slate-200' }}">
+                        {{ $activeCalibration ? 'Aktif sejak '.$activeCalibration->calibrated_at->format('d M Y') : 'Belum dikalibrasi' }}
+                    </span>
+                </div>
+
+                <form method="POST" action="{{ route('devices.calibration.store', $device) }}" class="p-5 sm:p-6">
+                    @csrf
+                    @php
+                        $calibrationLabels = [
+                            'water_temperature' => ['label' => 'Suhu Air', 'unit' => '°C'],
+                            'ph' => ['label' => 'pH', 'unit' => ''],
+                            'dissolved_oxygen' => ['label' => 'Dissolved Oxygen', 'unit' => 'mg/L'],
+                            'turbidity_ntu' => ['label' => 'Turbidity', 'unit' => 'NTU'],
+                            'ec_s_m' => ['label' => 'EC', 'unit' => 'µS/cm'],
+                            'tds_ppm' => ['label' => 'TDS', 'unit' => 'ppm'],
+                            'orp_mv' => ['label' => 'ORP', 'unit' => 'mV'],
+                        ];
+                    @endphp
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        @foreach($calibrationLabels as $field => $meta)
+                            @php $setting = $activeCalibration?->settings[$field] ?? ['slope' => 1, 'offset' => 0]; @endphp
+                            <div class="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3">
+                                <label class="block text-xs font-bold text-[#374151] mb-2">{{ $meta['label'] }} @if($meta['unit'])<span class="font-normal text-[#64748B]">({{ $meta['unit'] }})</span>@endif</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="{{ $field }}-slope" class="block text-[10px] uppercase tracking-wide text-[#64748B] mb-1">Slope</label>
+                                        <input id="{{ $field }}-slope" name="settings[{{ $field }}][slope]" type="number" step="0.000001" min="0.000001" max="10" value="{{ old("settings.{$field}.slope", $setting['slope']) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-2.5 py-2 text-sm">
+                                    </div>
+                                    <div>
+                                        <label for="{{ $field }}-offset" class="block text-[10px] uppercase tracking-wide text-[#64748B] mb-1">Offset</label>
+                                        <input id="{{ $field }}-offset" name="settings[{{ $field }}][offset]" type="number" step="0.000001" min="-10000" max="10000" value="{{ old("settings.{$field}.offset", $setting['offset']) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-2.5 py-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+                        <div class="md:col-span-2">
+                            <label for="calibration-notes" class="block text-xs font-bold text-[#374151] mb-1.5">Catatan kalibrasi</label>
+                            <input id="calibration-notes" name="notes" type="text" maxlength="1000" value="{{ old('notes') }}" placeholder="Contoh: dibandingkan dengan larutan buffer pH 7.00" class="w-full rounded-lg border border-[#D1D5DB] px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="calibrated-at" class="block text-xs font-bold text-[#374151] mb-1.5">Tanggal kalibrasi</label>
+                            <input id="calibrated-at" name="calibrated_at" type="date" value="{{ old('calibrated_at', now()->format('Y-m-d')) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-3 py-2.5 text-sm">
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs text-[#64748B]">Rumus: nilai hasil = nilai raw × slope + offset. Gunakan slope 1 dan offset 0 untuk sensor tanpa koreksi.</p>
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white px-4 py-2.5 text-sm font-bold transition">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Kalibrasi
+                        </button>
+                    </div>
+                </form>
+
+                @if($calibrations->count() > 1)
+                    <div class="px-5 sm:px-6 pb-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">Riwayat terakhir</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($calibrations->skip(1)->take(4) as $calibration)
+                                <span class="text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">{{ $calibration->calibrated_at->format('d M Y') }}{{ $calibration->deactivated_at ? ' · selesai' : '' }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </section>
+
             {{-- 2. ALERT PANEL (Screenshot 2 Match) --}}
             <div class="device-alert-panel">
                 <div class="flex items-center gap-2.5 mb-1.5">

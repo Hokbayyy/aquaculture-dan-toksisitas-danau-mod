@@ -73,6 +73,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/user/devices/create', [DeviceController::class, 'create'])->name('devices.create');
     Route::post('/user/devices', [DeviceController::class, 'store'])->name('devices.store');
     Route::get('/user/devices/{deviceId}', [DeviceController::class, 'show'])->name('devices.show');
+    Route::post('/user/devices/{device}/calibration', [DeviceController::class, 'storeCalibration'])->name('devices.calibration.store');
     Route::get('/user/devices/{device}/edit', [DeviceController::class, 'edit'])->name('devices.edit');
     Route::put('/user/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
     Route::delete('/user/devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');

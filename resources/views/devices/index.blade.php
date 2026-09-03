@@ -87,10 +87,16 @@
                                     {{ $device->location ?: '—' }}
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <a href="{{ route('devices.show', $device) }}"
-                                        class="inline-flex items-center gap-1.5 text-[#0AB600] hover:text-[#089A00] font-semibold">
-                                        <i class="fa-solid fa-eye"></i> {{ __('ui.view') }}
-                                    </a>
+                                    <div class="inline-flex items-center gap-3">
+                                        <a href="{{ route('devices.show', $device) }}#sensor-calibration"
+                                            class="inline-flex items-center gap-1.5 text-violet-600 hover:text-violet-700 font-semibold">
+                                            <i class="fa-solid fa-sliders"></i> Kalibrasi
+                                        </a>
+                                        <a href="{{ route('devices.show', $device) }}"
+                                            class="inline-flex items-center gap-1.5 text-[#0AB600] hover:text-[#089A00] font-semibold">
+                                            <i class="fa-solid fa-eye"></i> {{ __('ui.view') }}
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                             @endforeach

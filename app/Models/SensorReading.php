@@ -34,11 +34,13 @@ class SensorReading extends Model
 
     protected $fillable = [
         'device_id',
+        'device_calibration_id',
         'env_temperature',
         'water_temperature',
         'ph',
         'dissolved_oxygen',
         'risk_level',
+        'raw_values',
         'turbidity_ntu',
         'ec_s_m',
         'tds_ppm',
@@ -49,11 +51,17 @@ class SensorReading extends Model
 
     protected $casts = [
         'reading_time' => 'datetime',
+        'raw_values' => 'array',
     ];
 
     public function device(): BelongsTo
     {
         return $this->belongsTo(Device::class);
+    }
+
+    public function calibration(): BelongsTo
+    {
+        return $this->belongsTo(DeviceCalibration::class, 'device_calibration_id');
     }
 
     /**

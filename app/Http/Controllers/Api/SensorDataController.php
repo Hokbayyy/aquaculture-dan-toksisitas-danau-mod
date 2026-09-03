@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\SensorReading;
+use App\Services\SensorCalibrationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -33,20 +34,25 @@ class SensorDataController extends Controller
             ], 422);
         }
 
-        $device = Device::where('device_code', $request->device_code)->first();
+        $device = Device::where('device_code', $request->device_code)->with('activeCalibration')->first();
+
+        $sensorValues = $request->only(SensorCalibrationService::FIELDS);
+        [$sensorValues, $rawValues] = SensorCalibrationService::apply($sensorValues, $device->activeCalibration);
 
         $reading = SensorReading::create([
             'device_id'         => $device->id,
+            'device_calibration_id' => $device->activeCalibration?->id,
             'env_temperature'   => $request->env_temperature,
-            'water_temperature' => $request->water_temperature,
-            'ph'                => $request->ph,
-            'dissolved_oxygen'  => $request->dissolved_oxygen,
+            'water_temperature' => $sensorValues['water_temperature'] ?? null,
+            'ph'                => $sensorValues['ph'] ?? null,
+            'dissolved_oxygen'  => $sensorValues['dissolved_oxygen'] ?? null,
             'risk_level'        => $request->risk_level,
-            'turbidity_ntu'     => $request->turbidity_ntu,
-            'ec_s_m'            => $request->ec_s_m,
-            'tds_ppm'           => $request->tds_ppm,
+            'turbidity_ntu'     => $sensorValues['turbidity_ntu'] ?? null,
+            'ec_s_m'            => $sensorValues['ec_s_m'] ?? null,
+            'tds_ppm'           => $sensorValues['tds_ppm'] ?? null,
             'tds_ec_mod'        => $request->tds_ec_mod,
-            'orp_mv'            => $request->orp_mv,
+            'orp_mv'            => $sensorValues['orp_mv'] ?? null,
+            'raw_values'        => $rawValues,
             'reading_time'      => now(),
         ]);
 
