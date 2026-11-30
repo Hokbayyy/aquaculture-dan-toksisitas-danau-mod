@@ -2155,7 +2155,7 @@
                                         'description' => $card['device']->description,
                                     ];
                                 @endphp
-                                <article class="aq-device-card" style="animation-delay: {{ 0.03 * ($loop->index + 1) }}s;">
+                                <article class="aq-device-card" id="dashboard-device-card-{{ $card['device']->id }}" style="animation-delay: {{ 0.03 * ($loop->index + 1) }}s;">
                                     <div class="aq-device-top">
                                         <div>
                                             <h4 class="aq-device-name">{{ $card['device']->name }}</h4>
@@ -2163,14 +2163,14 @@
                                                 {{ $card['device']->location ?: __('ui.location_empty') }}
                                             </div>
                                         </div>
-                                        <span class="aq-pill {{ $toneClass($card['status']['tone']) }}">
+                                        <span id="dashboard-device-pill-{{ $card['device']->id }}" class="aq-pill {{ $toneClass($card['status']['tone']) }}">
                                             {{ $card['status']['label'] }}
                                         </span>
                                     </div>
 
                                     <div class="aq-device-meta">
                                         <div class="aq-device-code">Code: {{ $card['device']->device_code }}</div>
-                                        <div class="aq-device-subtext">
+                                        <div class="aq-device-subtext" id="dashboard-device-time-{{ $card['device']->id }}">
                                             {{ $card['timestamp'] ? $card['timestamp']->diffForHumans() : __('ui.no_sync') }}
                                         </div>
                                     </div>
@@ -2179,6 +2179,7 @@
                                         {{ $card['device']->description ? \Illuminate\Support\Str::limit($card['device']->description, 90) : __('ui.no_device_description') }}
                                     </div>
 
+                                    <div id="dashboard-device-metrics-{{ $card['device']->id }}">
                                     @if ($card['reading'])
                                         <div class="aq-device-metrics">
                                             <div class="aq-device-metric">
@@ -2203,6 +2204,7 @@
                                             {{ __('ui.device_no_data') }}
                                         </div>
                                     @endif
+                                    </div>
 
                                     <div class="aq-device-actions">
                                         <a href="{{ route('devices.show', $card['device']->id) }}" class="aq-device-action">
@@ -2667,6 +2669,129 @@
                     notificationPermission: window.AquaAlert.notificationPermission,
                     criticalAlerts: window.AquaAlert.criticalReadings
                 });
+            }
+
+            // ── Laravel Echo / Reverb WebSockets for Dashboard ──
+            const connectDashboardEcho = () => {
+                if (window.Echo) {
+                    const userId = {{ Auth::id() }};
+                    console.log('[Echo:Dashboard] Subscribing to telemetry.user.' + userId);
+
+                    window.Echo.channel('telemetry.user.' + userId)
+                        .listen('.TelemetryReceived', (data) => {
+                            console.log('[Echo:Dashboard] Telemetry packet received:', data);
+                            handleDashboardTelemetry(data);
+                        });
+                } else {
+                    setTimeout(connectDashboardEcho, 1000);
+                }
+            };
+            connectDashboardEcho();
+
+            function handleDashboardTelemetry(data) {
+                if (!data || !data.device) return;
+
+                const deviceId = data.device.id;
+                const reading = data.reading || {};
+
+                // 1. Process alerts via AquaAlert if critical
+                if (window.AquaAlert) {
+                    const liveItem = [{
+                        device: {
+                            id: data.device.id,
+                            name: data.device.name,
+                            device_code: data.device.device_code,
+                            location: data.device.location || '',
+                        },
+                        reading: {
+                            id: reading.id,
+                            reading_time: reading.reading_time,
+                            water_temperature: reading.water_temperature,
+                            ph: reading.ph,
+                            dissolved_oxygen: reading.dissolved_oxygen,
+                            turbidity_ntu: reading.turbidity_ntu,
+                            risk_level: reading.risk_level,
+                            tds_ppm: reading.tds_ppm,
+                            ec_s_m: reading.ec_s_m,
+                            orp_mv: reading.orp_mv,
+                        }
+                    }];
+                    const alerts = window.AquaAlert.evaluateTelemetry(liveItem);
+                    if (alerts.length > 0) {
+                        window.AquaAlert.processLiveAlerts(alerts);
+                    }
+                }
+
+                // 2. Update device card on dashboard
+                const card = document.getElementById('dashboard-device-card-' + deviceId);
+                if (card) {
+                    card.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-50/20');
+                    setTimeout(() => card.classList.remove('ring-2', 'ring-emerald-400', 'bg-emerald-50/20'), 1500);
+
+                    const timeEl = document.getElementById('dashboard-device-time-' + deviceId);
+                    if (timeEl) timeEl.textContent = 'Baru saja (Real-Time)';
+
+                    const pill = document.getElementById('dashboard-device-pill-' + deviceId);
+                    if (pill) {
+                        pill.className = 'aq-pill aq-pill-good';
+                        pill.textContent = 'Optimal (Live)';
+                    }
+
+                    const metricsEl = document.getElementById('dashboard-device-metrics-' + deviceId);
+                    if (metricsEl) {
+                        const temp = reading.water_temperature !== null && reading.water_temperature !== undefined ? parseFloat(reading.water_temperature).toFixed(1) + ' °C' : '--';
+                        const ph = reading.ph !== null && reading.ph !== undefined ? parseFloat(reading.ph).toFixed(1) : '--';
+                        const doVal = reading.dissolved_oxygen !== null && reading.dissolved_oxygen !== undefined ? parseFloat(reading.dissolved_oxygen).toFixed(1) + ' mg/L' : '--';
+                        const risk = reading.risk_level !== null && reading.risk_level !== undefined ? Math.round(parseFloat(reading.risk_level) * 100) + '%' : '--';
+
+                        metricsEl.innerHTML = `
+                            <div class="aq-device-metrics animate-in fade-in duration-300">
+                                <div class="aq-device-metric">
+                                    <span>{{ __('ui.temp_short') }}</span>
+                                    <strong>${temp}</strong>
+                                </div>
+                                <div class="aq-device-metric">
+                                    <span>pH</span>
+                                    <strong>${ph}</strong>
+                                </div>
+                                <div class="aq-device-metric">
+                                    <span>DO</span>
+                                    <strong>${doVal}</strong>
+                                </div>
+                                <div class="aq-device-metric">
+                                    <span>{{ __('ui.risk') }}</span>
+                                    <strong>${risk}</strong>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                // 3. Floating toast
+                showDashboardToast(`📡 Telemetri baru diterima dari <strong>${data.device.name}</strong> (${reading.water_temperature ?? '--'}°C, pH ${reading.ph ?? '--'})`);
+            }
+
+            function showDashboardToast(msg) {
+                let container = document.getElementById('dashboard-toast-container');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = 'dashboard-toast-container';
+                    container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+                    document.body.appendChild(container);
+                }
+
+                const toast = document.createElement('div');
+                toast.className = 'pointer-events-auto bg-gray-900/95 backdrop-blur text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-gray-700 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200';
+                toast.innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="flex-1">${msg}</span>
+                `;
+
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                    setTimeout(() => toast.remove(), 300);
+                }, 4000);
             }
         });
     </script>

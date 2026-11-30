@@ -95,3 +95,51 @@ php artisan mqtt:publish-test
 # Kirim 5 pesan dengan jeda 2 detik untuk perangkat tertentu
 php artisan mqtt:publish-test DEV-9TQZXJVL --count=5 --delay=2
 ```
+
+---
+
+## 6. Real-Time WebSockets Menggunakan Laravel Reverb
+
+Sistem mengintegrasikan **Laravel Reverb** sebagai broker WebSocket real-time bawaan Laravel, sehingga browser pengguna langsung terbarui tanpa perlu refresh halaman saat data MQTT masuk.
+
+### Alur Data End-to-End:
+```text
+[ESP32 / Heltec] ──(MQTT :1883)──> [Mosquitto Broker]
+                                           │
+                                  (php artisan mqtt:subscribe)
+                                           ▼
+                            [TelemetryIngestionService]
+                                           │
+                       (Event: TelemetryReceived via ShouldBroadcastNow)
+                                           ▼
+                                 [Laravel Reverb :8080]
+                                           │
+                                  (WebSocket wss://)
+                                           ▼
+                            [Browser Client (Laravel Echo)]
+                     ├── Live Metric Cards (Suhu, pH, DO, dll)
+                     ├── Live Chart.js (Penambahan titik data otomatis)
+                     ├── Live Status Badge (Online / Standby)
+                     └── AquaSmart Audio Siren & Emergency Alerts
+```
+
+### Cara Menjalankan Layanan Real-Time:
+Buka 3 terminal terpisah saat menjalankan pengujian atau produksi lokal:
+
+1. **Terminal 1: Laravel Web Server**
+   ```bash
+   php artisan serve
+   ```
+2. **Terminal 2: Laravel Reverb WebSocket Server**
+   ```bash
+   php artisan reverb:start
+   ```
+3. **Terminal 3: MQTT Subscriber Daemon**
+   ```bash
+   php artisan mqtt:subscribe
+   ```
+
+### Kanal WebSocket yang Digunakan:
+- **`telemetry.device.{deviceId}`**: Kanal publik untuk halaman detail perangkat (`devices/show`), memperbarui 8 kartu metrik, 8 grafik tren Chart.js, dan tabel riwayat log sensor secara langsung.
+- **`telemetry.user.{userId}`**: Kanal publik untuk dashboard utama (`user/dashboard`) dan daftar perangkat (`devices/index`), memperbarui kartu perangkat, status online/standby, dan memicu alarm suara darurat jika kualitas air kritis.
+

@@ -105,6 +105,13 @@ class TelemetryIngestionService
             // Hitung evaluasi kualitas air & WQI
             $wqiEval = WaterQualityCalculator::evaluate($reading);
 
+            // Siarkan event real-time melalui Laravel Reverb WebSockets
+            try {
+                broadcast(new \App\Events\TelemetryReceived($device, $reading, $wqiEval, $source));
+            } catch (\Throwable $e) {
+                Log::warning("[TELEMETRY:{$source}] Gagal broadcast event WebSocket Reverb: " . $e->getMessage());
+            }
+
             Log::info("[TELEMETRY:{$source}] Berhasil menyimpan data telemetri device {$device->name} ({$device->device_code})", [
                 'reading_id' => $reading->id,
                 'wqi_grade'  => $wqiEval['grade'] ?? 'N/A',

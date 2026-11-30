@@ -123,7 +123,7 @@
                                 $latestReading = $device->readings->first();
                                 $isRecent = $latestReading && $latestReading->reading_time && $latestReading->reading_time->diffInMinutes(now()) <= 15;
                             @endphp
-                            <tr class="hover:bg-[#F9FAFB] transition group">
+                            <tr id="device-row-{{ $device->id }}" class="hover:bg-[#F9FAFB] transition group">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <div class="w-9 h-9 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center flex-shrink-0 group-hover:bg-[#EAF8E8] group-hover:text-[#0AB600] transition">
@@ -158,7 +158,7 @@
                                         {{ $device->location ?: '—' }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4">
+                                <td class="px-6 py-4" id="device-reading-cell-{{ $device->id }}">
                                     @if($latestReading)
                                         <div class="space-y-1">
                                             <div class="flex items-center gap-2">
@@ -535,5 +535,96 @@
         @if(request()->has('open_create') || $errors->any())
         openCreateModal();
         @endif
+
+        // ── Real-Time WebSockets (Reverb & Echo) ──
+        function showIndexToast(msg) {
+            let container = document.getElementById('index-toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'index-toast-container';
+                container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-gray-900/95 backdrop-blur text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-gray-700 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200';
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="flex-1">${msg}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function updateDeviceRowRealtime(data) {
+            if (!data || !data.device) return;
+
+            const deviceId = data.device.id;
+            const reading = data.reading || {};
+            const cell = document.getElementById('device-reading-cell-' + deviceId);
+            const row = document.getElementById('device-row-' + deviceId);
+
+            if (row) {
+                row.classList.add('bg-emerald-50/60');
+                setTimeout(() => row.classList.remove('bg-emerald-50/60'), 1500);
+            }
+
+            if (cell) {
+                const temp = reading.water_temperature !== undefined && reading.water_temperature !== null
+                    ? `${parseFloat(reading.water_temperature).toFixed(1)}°C` : '--';
+                const ph = reading.ph !== undefined && reading.ph !== null
+                    ? `pH ${parseFloat(reading.ph).toFixed(1)}` : '--';
+                const doVal = reading.dissolved_oxygen !== undefined && reading.dissolved_oxygen !== null
+                    ? `DO ${parseFloat(reading.dissolved_oxygen).toFixed(1)} mg/L` : '--';
+
+                cell.innerHTML = `
+                    <div class="space-y-1 animate-in fade-in duration-300">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Online (Real-Time)
+                            </span>
+                            <span class="text-[11px] text-emerald-600 font-semibold">
+                                Baru saja
+                            </span>
+                        </div>
+                        <div class="text-[11px] text-gray-700 font-medium">
+                            <span>${temp}</span> &bull;
+                            <span>${ph}</span> &bull;
+                            <span>${doVal}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            showIndexToast(`📡 Telemetri baru diterima untuk <strong>${data.device.name}</strong> (${data.reading?.water_temperature ?? '--'}°C)`);
+        }
+
+        function initIndexEcho() {
+            const connect = () => {
+                if (window.Echo) {
+                    const userId = {{ Auth::id() }};
+                    console.log('[Echo:DevicesIndex] Subscribed to user channel:', 'telemetry.user.' + userId);
+                    window.Echo.channel('telemetry.user.' + userId)
+                        .listen('.TelemetryReceived', (data) => {
+                            console.log('[Echo:DevicesIndex] TelemetryReceived:', data);
+                            updateDeviceRowRealtime(data);
+                        });
+                } else {
+                    setTimeout(connect, 1000);
+                }
+            };
+            connect();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initIndexEcho);
+        } else {
+            initIndexEcho();
+        }
     </script>
 </x-app-layout>

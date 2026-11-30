@@ -193,9 +193,9 @@
                         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111827]">
                             {{ $device->name }}
                         </h1>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $isDeviceOnline ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                        <span id="device-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $isDeviceOnline ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                             <span class="w-2 h-2 rounded-full {{ $isDeviceOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
-                            {{ $isDeviceOnline ? 'Online (MQTT Terhubung)' : 'Standby / Menunggu Data' }}
+                            <span id="device-status-text">{{ $isDeviceOnline ? 'Online (MQTT Terhubung)' : 'Standby / Menunggu Data' }}</span>
                         </span>
                     </div>
 
@@ -448,22 +448,22 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="trend-meta-card">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">{{ __('ui.wqi_title') }}</span>
-                            <strong class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">
-                                {{ $deviceWqi['has_data'] ? $deviceWqi['wqi'] . '/100' : '--' }}
-                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ml-1 inline-block {{ $deviceWqi['badge_class'] }}">
+                            <strong id="val-wqi-container" class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">
+                                <span id="val-wqi-score">{{ $deviceWqi['has_data'] ? $deviceWqi['wqi'] . '/100' : '--' }}</span>
+                                <span id="val-wqi-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full ml-1 inline-block {{ $deviceWqi['badge_class'] }}">
                                     {{ $deviceWqi['category_label'] }}
                                 </span>
                             </strong>
                         </div>
                         <div class="trend-meta-card">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-200 block">{{ __('ui.toxicity_index') }}</span>
-                            <strong class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">
+                            <strong id="val-toxicity-score" class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">
                                 {{ $deviceWqi['has_data'] ? $deviceWqi['toxicity_score'] . '/100' : '--' }}
                             </strong>
                         </div>
                         <div class="trend-meta-card">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">{{ __('ui.last_sync') }}</span>
-                            <strong class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">{{ $latestSync }}</strong>
+                            <strong id="val-hero-last-sync" class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">{{ $latestSync }}</strong>
                         </div>
                         <div class="trend-meta-card">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">{{ __('ui.active_device') }}</span>
@@ -520,7 +520,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#FEF2F2] text-[#EF4444] text-xs font-bold">{{ __('ui.latest_points') }}</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">{{ __('ui.water_temp') }}</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->water_temperature, 1) }} <small class="text-base text-[#64748B] font-semibold">°C</small></div>
+                        <div id="val-water-temp" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->water_temperature, 1) }} <small class="text-base text-[#64748B] font-semibold">°C</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_temp') }}</p>
                         <div class="relative h-[160px] mt-3">
                             <canvas id="tempChart"></canvas>
@@ -537,7 +537,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#3B82F6] text-xs font-bold">{{ __('ui.scale_0_14') }}</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">pH</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->ph, 1) }}</div>
+                        <div id="val-ph" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->ph, 1) }}</div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_ph') }}</p>
                         <div class="relative h-[160px] mt-3">
                             <canvas id="phChart"></canvas>
@@ -554,7 +554,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#ECFDF5] text-[#10B981] text-xs font-bold">Dissolved Oxygen</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">DO</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->dissolved_oxygen, 1) }} <small class="text-base text-[#64748B] font-semibold">mg/L</small></div>
+                        <div id="val-do" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->dissolved_oxygen, 1) }} <small class="text-base text-[#64748B] font-semibold">mg/L</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_do') }}</p>
                         <div class="relative h-[140px] mt-3">
                             <canvas id="doChart"></canvas>
@@ -571,7 +571,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#FFFBEB] text-[#F59E0B] text-xs font-bold">NTU</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">Turbidity</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->turbidity_ntu, 1) }} <small class="text-base text-[#64748B] font-semibold">NTU</small></div>
+                        <div id="val-turbidity" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->turbidity_ntu, 1) }} <small class="text-base text-[#64748B] font-semibold">NTU</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_turbidity') }}</p>
                         <div class="relative h-[140px] mt-3">
                             <canvas id="turbidityChart"></canvas>
@@ -588,7 +588,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#F5F3FF] text-[#8B5CF6] text-xs font-bold">us/m</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">EC</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->ec_s_m, 4) }} <small class="text-base text-[#64748B] font-semibold">us/m</small></div>
+                        <div id="val-ec" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->ec_s_m, 4) }} <small class="text-base text-[#64748B] font-semibold">us/m</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_ec') }}</p>
                         <div class="relative h-[140px] mt-3">
                             <canvas id="ecChart"></canvas>
@@ -605,7 +605,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#FDF2F8] text-[#EC4899] text-xs font-bold">PPM</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">TDS</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->tds_ppm, 0) }} <small class="text-base text-[#64748B] font-semibold">ppm</small></div>
+                        <div id="val-tds" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->tds_ppm, 0) }} <small class="text-base text-[#64748B] font-semibold">ppm</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_tds') }}</p>
                         <div class="relative h-[140px] mt-3">
                             <canvas id="tdsChart"></canvas>
@@ -622,7 +622,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#F0F9FF] text-[#0EA5E9] text-xs font-bold">mg/L</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">TDS EC Mod</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->tds_ec_mod, 1) }} <small class="text-base text-[#64748B] font-semibold">mg/L</small></div>
+                        <div id="val-tds-ec-mod" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->tds_ec_mod, 1) }} <small class="text-base text-[#64748B] font-semibold">mg/L</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_tds_ec_mod') }}</p>
                         <div class="relative h-[140px] mt-3">
                             <canvas id="tdsEcModChart"></canvas>
@@ -639,7 +639,7 @@
                             <span class="px-3 py-1 rounded-full bg-[#F1F5F9] text-[#64748B] text-xs font-bold">mV</span>
                         </div>
                         <h3 class="text-lg font-bold text-[#111827] mt-2">ORP</h3>
-                        <div class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->orp_mv, 0) }} <small class="text-base text-[#64748B] font-semibold">mV</small></div>
+                        <div id="val-orp" class="text-3xl font-extrabold text-[#111827] mt-1">{{ $formatMetric($latestChartPoint?->orp_mv, 0) }} <small class="text-base text-[#64748B] font-semibold">mV</small></div>
                         <p class="text-xs text-[#64748B] mt-1">{{ __('ui.hint_orp') }}</p>
                         <div class="relative h-[140px] mt-3">
                             <canvas id="orpChart"></canvas>
@@ -679,11 +679,11 @@
 
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="sensor-summary-card">
-                            <strong class="text-2xl font-extrabold text-[#111827] block">{{ number_format($rowCount, 0, ',', '.') }}</strong>
+                            <strong id="val-total-readings" class="text-2xl font-extrabold text-[#111827] block">{{ number_format($rowCount, 0, ',', '.') }}</strong>
                             <span class="text-xs text-[#6B7280] font-medium block mt-0.5">{{ __('ui.total_sensor_data') }}</span>
                         </div>
                         <div class="sensor-summary-card">
-                            <strong class="text-base font-extrabold text-[#111827] block">{{ $latestSync }}</strong>
+                            <strong id="val-table-last-sync" class="text-base font-extrabold text-[#111827] block">{{ $latestSync }}</strong>
                             <span class="text-xs text-[#6B7280] font-medium block mt-0.5">{{ __('ui.last_synced') }}</span>
                         </div>
                     </div>
@@ -705,7 +705,7 @@
                 </div>
 
                 {{-- Reading Row Cards --}}
-                <div class="space-y-3">
+                <div id="sensor-table-container" class="space-y-3">
                     @forelse($combinedReadings as $index => $reading)
                     @php
                     $readingTime = $reading->reading_time ? \Carbon\Carbon::parse($reading->reading_time) : null;
@@ -827,20 +827,22 @@
     {{-- Chart.js Scripts --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        window.deviceCharts = window.deviceCharts || {};
+
         function safeNum(value) {
             return value == null ? null : parseFloat(value);
         }
 
         function buildLineChart(config) {
             const canvas = document.getElementById(config.id);
-            if (!canvas) return;
+            if (!canvas) return null;
 
             const ctx = canvas.getContext('2d');
             const gradient = ctx.createLinearGradient(0, 0, 0, canvas.clientHeight || 180);
             gradient.addColorStop(0, config.fillTop);
             gradient.addColorStop(1, config.fillBottom);
 
-            new Chart(ctx, {
+            const chartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: config.labels,
@@ -910,6 +912,9 @@
                     }
                 }
             });
+
+            window.deviceCharts[config.id] = chartInstance;
+            return chartInstance;
         }
 
         const labelsBasic = @json($chartLama->pluck('reading_time')->map(fn($t) => \Carbon\Carbon::parse($t)->format('H:i')));
@@ -1007,6 +1012,229 @@
             fillBottom: 'rgba(100, 116, 139, 0.01)',
             beginAtZero: false
         });
+
+        // ── Real-Time WebSockets (Laravel Reverb & Echo) ──
+        function pushChartPoint(chartId, label, value) {
+            const chart = window.deviceCharts ? window.deviceCharts[chartId] : null;
+            if (!chart || value === null || value === undefined || isNaN(value)) return;
+
+            chart.data.labels.push(label);
+            chart.data.datasets[0].data.push(parseFloat(value));
+
+            if (chart.data.labels.length > 25) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+            chart.update('none');
+        }
+
+        function showRealtimeToast(msg) {
+            let container = document.getElementById('realtime-toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'realtime-toast-container';
+                container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-gray-900/95 backdrop-blur text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-gray-700 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200';
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="flex-1">${msg}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function handleLiveTelemetry(data) {
+            if (!data || !data.reading) return;
+
+            const reading = data.reading;
+            const device = data.device || {};
+            const wqi = data.wqi || null;
+
+            // 1. Update online status badge
+            const statusBadge = document.getElementById('device-status-badge');
+            const statusText = document.getElementById('device-status-text');
+            if (statusBadge && statusText) {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all';
+                statusText.textContent = 'Online (Real-Time Reverb)';
+                const dot = statusBadge.querySelector('span');
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+            }
+
+            // 2. Format metrics
+            const format = (val, decimals = 1, suffix = '') => {
+                if (val === null || val === undefined) return '--';
+                return parseFloat(val).toFixed(decimals) + suffix;
+            };
+
+            // Update 8 Metric Cards
+            const elTemp = document.getElementById('val-water-temp');
+            if (elTemp && reading.water_temperature !== undefined) {
+                elTemp.innerHTML = `${format(reading.water_temperature, 1)} <small class="text-base text-[#64748B] font-semibold">°C</small>`;
+            }
+            const elPh = document.getElementById('val-ph');
+            if (elPh && reading.ph !== undefined) {
+                elPh.textContent = format(reading.ph, 1);
+            }
+            const elDo = document.getElementById('val-do');
+            if (elDo && reading.dissolved_oxygen !== undefined) {
+                elDo.innerHTML = `${format(reading.dissolved_oxygen, 1)} <small class="text-base text-[#64748B] font-semibold">mg/L</small>`;
+            }
+            const elTurb = document.getElementById('val-turbidity');
+            if (elTurb && reading.turbidity_ntu !== null && reading.turbidity_ntu !== undefined) {
+                elTurb.innerHTML = `${format(reading.turbidity_ntu, 1)} <small class="text-base text-[#64748B] font-semibold">NTU</small>`;
+            }
+            const elEc = document.getElementById('val-ec');
+            if (elEc && reading.ec_s_m !== null && reading.ec_s_m !== undefined) {
+                elEc.innerHTML = `${format(reading.ec_s_m, 4)} <small class="text-base text-[#64748B] font-semibold">us/m</small>`;
+            }
+            const elTds = document.getElementById('val-tds');
+            if (elTds && reading.tds_ppm !== null && reading.tds_ppm !== undefined) {
+                elTds.innerHTML = `${Math.round(reading.tds_ppm)} <small class="text-base text-[#64748B] font-semibold">ppm</small>`;
+            }
+            const elTdsMod = document.getElementById('val-tds-ec-mod');
+            if (elTdsMod && reading.tds_ec_mod !== null && reading.tds_ec_mod !== undefined) {
+                elTdsMod.innerHTML = `${format(reading.tds_ec_mod, 1)} <small class="text-base text-[#64748B] font-semibold">mg/L</small>`;
+            }
+            const elOrp = document.getElementById('val-orp');
+            if (elOrp && reading.orp_mv !== null && reading.orp_mv !== undefined) {
+                elOrp.innerHTML = `${Math.round(reading.orp_mv)} <small class="text-base text-[#64748B] font-semibold">mV</small>`;
+            }
+
+            // Update Hero Meta
+            const timeFormatted = reading.reading_time_formatted || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const heroSync = document.getElementById('val-hero-last-sync');
+            if (heroSync) heroSync.textContent = timeFormatted;
+            const tableSync = document.getElementById('val-table-last-sync');
+            if (tableSync) tableSync.textContent = timeFormatted;
+
+            if (wqi) {
+                const wqiScore = document.getElementById('val-wqi-score');
+                if (wqiScore && wqi.wqi !== undefined) wqiScore.textContent = `${wqi.wqi}/100`;
+                const wqiBadge = document.getElementById('val-wqi-badge');
+                if (wqiBadge && wqi.category_label) {
+                    wqiBadge.textContent = wqi.category_label;
+                    wqiBadge.className = `text-xs font-semibold px-2 py-0.5 rounded-full ml-1 inline-block ${wqi.badge_class || 'bg-emerald-100 text-emerald-800'}`;
+                }
+                const toxScore = document.getElementById('val-toxicity-score');
+                if (toxScore && wqi.toxicity_score !== undefined) toxScore.textContent = `${wqi.toxicity_score}/100`;
+            }
+
+            // 3. Update Chart.js instances
+            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            pushChartPoint('tempChart', nowTime, reading.water_temperature);
+            pushChartPoint('phChart', nowTime, reading.ph);
+            pushChartPoint('doChart', nowTime, reading.dissolved_oxygen);
+            if (reading.turbidity_ntu !== null) pushChartPoint('turbidityChart', nowTime, reading.turbidity_ntu);
+            if (reading.ec_s_m !== null) pushChartPoint('ecChart', nowTime, reading.ec_s_m);
+            if (reading.tds_ppm !== null) pushChartPoint('tdsChart', nowTime, reading.tds_ppm);
+            if (reading.tds_ec_mod !== null) pushChartPoint('tdsEcModChart', nowTime, reading.tds_ec_mod);
+            if (reading.orp_mv !== null) pushChartPoint('orpChart', nowTime, reading.orp_mv);
+
+            // 4. Update total readings counter
+            const totalEl = document.getElementById('val-total-readings');
+            if (totalEl) {
+                const curTotal = parseInt(totalEl.textContent.replace(/\D/g, '') || '0') + 1;
+                totalEl.textContent = new Intl.NumberFormat('id-ID').format(curTotal);
+            }
+
+            // 5. Prepend new row in sensor table
+            const tableContainer = document.getElementById('sensor-table-container');
+            if (tableContainer) {
+                const newRow = document.createElement('div');
+                newRow.className = 'sensor-row-card border-l-4 border-l-[#0AB600] animate-in fade-in slide-in-from-top-2 duration-300';
+                newRow.innerHTML = `
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 xl:w-[28%] min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 animate-pulse">
+                                NEW
+                            </span>
+                            <div class="min-w-0">
+                                <strong class="text-sm font-bold text-[#111827] truncate block">${device.name || 'Perangkat'}</strong>
+                                <span class="text-xs text-[#64748B] block mt-0.5">
+                                    ${timeFormatted} <span class="text-emerald-600 font-semibold">(Real-Time Reverb)</span>
+                                </span>
+                                <span class="text-[11px] font-mono text-[#94A3B8] block">${device.device_code || ''}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 flex-1 min-w-0">
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">WATER</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${format(reading.water_temperature, 1, ' °C')}</span>
+                            </div>
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">ACIDITY</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${format(reading.ph, 1)}</span>
+                            </div>
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">DO</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${format(reading.dissolved_oxygen, 1, ' mg/L')}</span>
+                            </div>
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">TURBIDITY</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${format(reading.turbidity_ntu, 1, ' NTU')}</span>
+                            </div>
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">EC</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${format(reading.ec_s_m, 4, ' us/m')}</span>
+                            </div>
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">TDS</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${reading.tds_ppm !== null ? Math.round(reading.tds_ppm) + ' ppm' : '--'}</span>
+                            </div>
+                            <div class="sensor-param-pill">
+                                <span class="text-[10px] font-extrabold uppercase text-[#94A3B8] tracking-wider block">ORP</span>
+                                <span class="text-xs font-extrabold text-[#111827] mt-0.5 block whitespace-nowrap">${reading.orp_mv !== null ? Math.round(reading.orp_mv) + ' mV' : '--'}</span>
+                            </div>
+                        </div>
+                        <div class="xl:w-[12%] flex items-center justify-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <i class="fa-solid fa-satellite-dish text-[10px]"></i> Live
+                            </span>
+                        </div>
+                    </div>
+                `;
+                tableContainer.prepend(newRow);
+            }
+
+            // 6. Floating notification toast
+            showRealtimeToast(`📡 Data telemetri baru diterima via Reverb WebSocket (${format(reading.water_temperature, 1)}°C, pH ${format(reading.ph, 1)}, DO ${format(reading.dissolved_oxygen, 1)}mg/L)`);
+        }
+
+        // ── Laravel Echo / Reverb Initialization ──
+        function initEchoListener() {
+            const connect = () => {
+                if (window.Echo) {
+                    const deviceId = {{ $device->id }};
+                    const channelName = 'telemetry.device.' + deviceId;
+                    console.log('[Echo:Reverb] Subscribing to public channel:', channelName);
+
+                    window.Echo.channel(channelName)
+                        .listen('.TelemetryReceived', (data) => {
+                            console.log('[Echo:TelemetryReceived] Received live packet:', data);
+                            handleLiveTelemetry(data);
+                        });
+                } else {
+                    console.warn('[Echo] window.Echo not yet loaded, retrying...');
+                    setTimeout(connect, 1000);
+                }
+            };
+
+            connect();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initEchoListener);
+        } else {
+            initEchoListener();
+        }
 
         // ── Device Code Copy ──
         function copyDeviceCodeShow(code, btn) {
