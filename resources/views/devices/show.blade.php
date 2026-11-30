@@ -153,6 +153,102 @@
     <div id="device-top" class="device-page py-8">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6">
 
+            {{-- Flash Messages --}}
+            @if(session('success'))
+            <div class="mb-6 p-4 rounded-xl bg-[#EAF8E8] border border-[#BBEABE] text-[#088E00] flex items-center justify-between shadow-sm animate-in fade-in duration-200">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-circle-check text-lg"></i>
+                    <span class="text-sm font-semibold">{{ session('success') }}</span>
+                </div>
+            </div>
+            @endif
+
+            @if(session('error'))
+            <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                <span class="text-sm font-semibold">{{ session('error') }}</span>
+            </div>
+            @endif
+
+            {{-- Breadcrumb Navigation --}}
+            <nav class="flex items-center gap-2 text-xs text-gray-500 mb-6 font-medium">
+                <a href="{{ route('user.dashboard') }}" class="hover:text-gray-900 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                <span class="text-gray-300">/</span>
+                <a href="{{ route('devices.index') }}" class="hover:text-gray-900 transition">
+                    {{ __('ui.my_devices') }}
+                </a>
+                <span class="text-gray-300">/</span>
+                <span class="text-gray-900 font-semibold truncate">{{ $device->name }}</span>
+            </nav>
+
+            {{-- Device Hero Header Bar --}}
+            @php
+                $isDeviceOnline = $latestChartPoint && $latestChartPoint->reading_time && $latestChartPoint->reading_time->diffInMinutes(now()) <= 15;
+            @endphp
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 mb-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111827]">
+                            {{ $device->name }}
+                        </h1>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $isDeviceOnline ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                            <span class="w-2 h-2 rounded-full {{ $isDeviceOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
+                            {{ $isDeviceOnline ? 'Online (MQTT Terhubung)' : 'Standby / Menunggu Data' }}
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 text-xs text-gray-600">
+                        <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 border border-gray-200 font-mono text-gray-800">
+                            <span class="text-gray-400">Code:</span>
+                            <strong>{{ $device->device_code }}</strong>
+                            <button type="button"
+                                onclick="copyDeviceCodeShow('{{ $device->device_code }}', this)"
+                                class="ml-1 text-gray-400 hover:text-gray-700"
+                                title="Salin Kode Perangkat">
+                                <i class="fa-regular fa-copy text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 font-mono text-[11px]">
+                            <i class="fa-solid fa-satellite-dish text-blue-600"></i>
+                            <span>toksisitas/devices/{{ $device->device_code }}/telemetry</span>
+                        </div>
+
+                        @if($device->location)
+                        <div class="inline-flex items-center gap-1 text-gray-500">
+                            <i class="fa-solid fa-location-dot text-emerald-600"></i>
+                            <span>{{ $device->location }}</span>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Action Buttons --}}
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('devices.index') }}"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-xs transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Daftar Perangkat</span>
+                    </a>
+
+                    <button type="button"
+                        onclick="openShowEditModal()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs transition shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>{{ __('ui.edit_device') }}</span>
+                    </button>
+
+                    <button type="button"
+                        onclick="confirmShowDelete()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs transition shadow-sm">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Hapus</span>
+                    </button>
+                </div>
+            </div>
+
             {{-- 1. TOP DEVICE INFO CARDS --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div class="p-4 sm:p-5 rounded-2xl bg-white border border-[#E5E7EB] flex items-center gap-3.5">
@@ -186,22 +282,28 @@
                 </div>
             </div>
 
-            {{-- SENSOR CALIBRATION --}}
-            <section id="sensor-calibration" class="mb-6 rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
-                <div class="px-5 sm:px-6 py-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+            {{-- SENSOR CALIBRATION (Collapsible details) --}}
+            <details id="sensor-calibration" class="group mb-6 rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden shadow-sm transition" {{ request()->has('open_cal') || $errors->has('settings*') ? 'open' : '' }}>
+                <summary class="px-5 sm:px-6 py-4 cursor-pointer select-none bg-white hover:bg-gray-50/80 transition flex flex-wrap items-center justify-between gap-3 list-none border-b border-transparent group-open:border-[#E5E7EB]">
                     <div class="flex items-center gap-3">
-                        <span class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                        <span class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center flex-shrink-0">
                             <i class="fa-solid fa-sliders"></i>
                         </span>
                         <div>
-                            <h2 class="text-base font-bold text-[#111827]">Kalibrasi Sensor</h2>
-                            <p class="text-xs text-[#64748B]">Koreksi linear diterapkan pada data baru dari perangkat ini.</p>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-base font-bold text-[#111827]">Kalibrasi Sensor</h2>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full {{ $activeCalibration ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-50 text-slate-600 border border-slate-200' }}">
+                                    {{ $activeCalibration ? 'Aktif sejak '.$activeCalibration->calibrated_at->format('d M Y') : 'Belum dikalibrasi' }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-[#64748B]">Koreksi linear data sensor. Klik untuk membuka/menutup formulir kalibrasi.</p>
                         </div>
                     </div>
-                    <span class="text-xs font-semibold px-3 py-1.5 rounded-full {{ $activeCalibration ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-50 text-slate-600 border border-slate-200' }}">
-                        {{ $activeCalibration ? 'Aktif sejak '.$activeCalibration->calibrated_at->format('d M Y') : 'Belum dikalibrasi' }}
-                    </span>
-                </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-violet-600">
+                        <span>Pengaturan Kalibrasi</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-open:rotate-180"></i>
+                    </div>
+                </summary>
 
                 <form method="POST" action="{{ route('devices.calibration.store', $device) }}" class="p-5 sm:p-6">
                     @csrf
@@ -218,17 +320,21 @@
                     @endphp
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         @foreach($calibrationLabels as $field => $meta)
-                            @php $setting = $activeCalibration?->settings[$field] ?? ['slope' => 1, 'offset' => 0]; @endphp
+                            @php
+                                $fieldSetting = (array) ($activeCalibration?->settings[$field] ?? []);
+                                $slopeVal = $fieldSetting['slope'] ?? 1;
+                                $offsetVal = $fieldSetting['offset'] ?? 0;
+                            @endphp
                             <div class="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3">
                                 <label class="block text-xs font-bold text-[#374151] mb-2">{{ $meta['label'] }} @if($meta['unit'])<span class="font-normal text-[#64748B]">({{ $meta['unit'] }})</span>@endif</label>
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
                                         <label for="{{ $field }}-slope" class="block text-[10px] uppercase tracking-wide text-[#64748B] mb-1">Slope</label>
-                                        <input id="{{ $field }}-slope" name="settings[{{ $field }}][slope]" type="number" step="0.000001" min="0.000001" max="10" value="{{ old("settings.{$field}.slope", $setting['slope']) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-2.5 py-2 text-sm">
+                                        <input id="{{ $field }}-slope" name="settings[{{ $field }}][slope]" type="number" step="0.000001" min="0.000001" max="10" value="{{ old("settings.{$field}.slope", $slopeVal) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-2.5 py-2 text-sm">
                                     </div>
                                     <div>
                                         <label for="{{ $field }}-offset" class="block text-[10px] uppercase tracking-wide text-[#64748B] mb-1">Offset</label>
-                                        <input id="{{ $field }}-offset" name="settings[{{ $field }}][offset]" type="number" step="0.000001" min="-10000" max="10000" value="{{ old("settings.{$field}.offset", $setting['offset']) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-2.5 py-2 text-sm">
+                                        <input id="{{ $field }}-offset" name="settings[{{ $field }}][offset]" type="number" step="0.000001" min="-10000" max="10000" value="{{ old("settings.{$field}.offset", $offsetVal) }}" required class="w-full rounded-lg border border-[#D1D5DB] px-2.5 py-2 text-sm">
                                     </div>
                                 </div>
                             </div>
@@ -262,7 +368,7 @@
                         </div>
                     </div>
                 @endif
-            </section>
+            </details>
 
             {{-- 2. ALERT PANEL (Screenshot 2 Match) --}}
             <div class="device-alert-panel">
@@ -901,5 +1007,178 @@
             fillBottom: 'rgba(100, 116, 139, 0.01)',
             beginAtZero: false
         });
+
+        // ── Device Code Copy ──
+        function copyDeviceCodeShow(code, btn) {
+            navigator.clipboard.writeText(code).then(() => {
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.className = 'fa-solid fa-check text-emerald-600 text-xs';
+                    setTimeout(() => {
+                        icon.className = 'fa-regular fa-copy text-xs';
+                    }, 2000);
+                }
+            }).catch(err => alert('Gagal menyalin: ' + err));
+        }
+
+        // ── Edit Modal Handlers ──
+        function openShowEditModal() {
+            const modal = document.getElementById('modal-show-edit-device');
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        function closeShowEditModal() {
+            const modal = document.getElementById('modal-show-edit-device');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        // ── Delete Modal Handlers ──
+        function confirmShowDelete() {
+            const modal = document.getElementById('modal-show-delete-device');
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        function closeShowDeleteModal() {
+            const modal = document.getElementById('modal-show-delete-device');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        // ── Backdrop & Escape Key Handlers ──
+        ['modal-show-edit-device', 'modal-show-delete-device'].forEach(id => {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        document.body.classList.remove('overflow-hidden');
+                    }
+                });
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeShowEditModal();
+                closeShowDeleteModal();
+            }
+        });
     </script>
+
+    {{-- MODAL: Edit Device --}}
+    <div id="modal-show-edit-device" tabindex="-1" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center min-h-screen">
+        <div class="relative w-full max-w-lg bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl my-auto flex flex-col max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <form action="{{ route('devices.update', $device) }}" method="POST" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                @csrf
+                @method('PUT')
+
+                {{-- Modal Header --}}
+                <div class="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-white shrink-0">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 border border-amber-200">
+                            <i class="fa-solid fa-pen-to-square text-sm"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-base font-bold text-[#111827]">{{ __('ui.edit_device') }}</h3>
+                            <span class="font-mono text-[11px] text-gray-500">Kode: {{ $device->device_code }}</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeShowEditModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition text-lg leading-none" aria-label="Close modal">&times;</button>
+                </div>
+
+                {{-- Modal Body --}}
+                <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+                    <div>
+                        <label for="show-edit-name" class="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5">
+                            {{ __('ui.device_name') }} <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text"
+                            id="show-edit-name"
+                            name="name"
+                            value="{{ old('name', $device->name) }}"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] focus:bg-white focus:border-[#0AB600] focus:ring-2 focus:ring-[#0AB600]/20 text-sm outline-none transition"
+                            required>
+                    </div>
+
+                    <div>
+                        <label for="show-edit-location" class="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5">
+                            {{ __('ui.location') }}
+                        </label>
+                        <input type="text"
+                            id="show-edit-location"
+                            name="location"
+                            value="{{ old('location', $device->location) }}"
+                            placeholder="e.g. Waduk Cirata Blok A-4"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] focus:bg-white focus:border-[#0AB600] focus:ring-2 focus:ring-[#0AB600]/20 text-sm outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="show-edit-description" class="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5">
+                            {{ __('ui.description') }}
+                        </label>
+                        <textarea id="show-edit-description"
+                            name="description"
+                            rows="3"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] focus:bg-white focus:border-[#0AB600] focus:ring-2 focus:ring-[#0AB600]/20 text-sm outline-none transition resize-none">{{ old('description', $device->description) }}</textarea>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 text-[11px] text-gray-600 flex items-center justify-between">
+                        <span>Topik MQTT Perangkat:</span>
+                        <code class="font-mono text-gray-800 font-bold">toksisitas/devices/{{ $device->device_code }}/telemetry</code>
+                    </div>
+                </div>
+
+                {{-- Modal Footer --}}
+                <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#E5E7EB] bg-[#F9FAFB] shrink-0">
+                    <button type="button" onclick="closeShowEditModal()" class="px-4 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-[#4B5563] font-semibold text-sm hover:bg-gray-100 transition">
+                        {{ __('ui.cancel') }}
+                    </button>
+                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0AB600] hover:bg-[#089A00] text-white font-semibold text-sm shadow-sm transition">
+                        <i class="fa-solid fa-floppy-disk text-xs"></i>
+                        {{ __('ui.save_changes') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- MODAL: Konfirmasi Hapus Device --}}
+    <div id="modal-show-delete-device" tabindex="-1" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm p-4 flex items-center justify-center min-h-screen">
+        <div class="relative w-full max-w-md bg-white rounded-2xl border border-gray-200 shadow-2xl p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="text-center">
+                <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-50 text-red-600 mb-4 border border-red-100">
+                    <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                </span>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Hapus Perangkat {{ $device->name }}?</h3>
+                <p class="text-xs text-gray-600 mb-5 leading-relaxed">
+                    Apakah Anda yakin ingin menghapus perangkat <strong class="text-gray-900">{{ $device->name }}</strong> (<span class="font-mono text-gray-700">{{ $device->device_code }}</span>)? Seluruh riwayat data telemetri dan profil kalibrasinya akan dihapus secara permanen.
+                </p>
+            </div>
+
+            <form method="POST" action="{{ route('devices.destroy', $device) }}">
+                @csrf
+                @method('DELETE')
+                <div class="flex items-center justify-center gap-3">
+                    <button type="button" onclick="closeShowDeleteModal()" class="w-1/2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 font-semibold text-xs hover:bg-gray-100 transition">
+                        {{ __('ui.cancel') }}
+                    </button>
+                    <button type="submit" class="w-1/2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs shadow-sm transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                        Ya, Hapus
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>

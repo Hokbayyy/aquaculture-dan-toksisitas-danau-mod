@@ -19,7 +19,9 @@ class DeviceController extends Controller
     public function index()
     {
         $devices = Device::where('user_id', Auth::id())
-            ->select('id', 'device_code', 'name', 'location', 'description', 'created_at')
+            ->with(['readings' => function ($q) {
+                $q->latest('reading_time')->limit(1);
+            }])
             ->latest()
             ->get();
 
@@ -204,40 +206,51 @@ public function storeCalibration(Request $request, Device $device)
 
     public function edit(Device $device)
     {
-        if ($device->user_id !== Auth::id()) {
-            abort(403);
-        }
+        abort_unless($device->user_id === Auth::id(), 403, 'Akses tidak diizinkan.');
         return view('devices.edit', compact('device'));
     }
 
     public function update(Request $request, Device $device)
     {
-        if ($device->user_id !== Auth::id()) {
-            abort(403);
-        }
+        abort_unless($device->user_id === Auth::id(), 403, 'Akses tidak diizinkan.');
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'location' => 'nullable|string|max:255',
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'location'    => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:1000',
         ]);
 
-        $device->update($request->only(['name', 'description', 'location']));
+        $device->update($validated);
 
-        return redirect()->route('devices.show', $device->id)
-                        ->with('success', 'Device updated successfully!');
-    }
-
-    public function destroy(Device $device)
-    {
-        if ($device->user_id !== Auth::id()) {
-            abort(403);
+        if ($request->input('redirect_to') === 'index') {
+            return redirect()->route('devices.index')
+                ->with('success', "Perangkat {$device->name} berhasil diperbarui!");
         }
 
-        $device->delete();
+        if ($request->input('redirect_to') === 'dashboard') {
+            return redirect()->route('user.dashboard')
+                ->with('success', "Perangkat {$device->name} berhasil diperbarui!");
+        }
 
-        return redirect()->route('user.dashboard')
-                        ->with('success', 'Device deleted successfully!');
+        return redirect()->route('devices.show', $device->id)
+            ->with('success', "Perangkat {$device->name} berhasil diperbarui!");
+    }
+
+    public function destroy(Request $request, Device $device)
+    {
+        abort_unless($device->user_id === Auth::id(), 403, 'Akses tidak diizinkan.');
+
+        $deviceName = $device->name;
+        $deviceCode = $device->device_code;
+
+        DB::transaction(function () use ($device) {
+            $device->delete();
+        });
+
+        $targetRoute = $request->input('redirect_to') === 'dashboard' ? 'user.dashboard' : 'devices.index';
+
+        return redirect()->route($targetRoute)
+            ->with('success', "Perangkat {$deviceName} ({$deviceCode}) berhasil dihapus dari sistem.");
     }
 
     public function latestReadings(Device $device)

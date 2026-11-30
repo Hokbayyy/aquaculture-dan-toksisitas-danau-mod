@@ -2218,6 +2218,7 @@
                                         <form action="{{ route('devices.destroy', $card['device']->id) }}" method="POST" onsubmit="return confirm('{{ __('ui.confirm_delete') }}')">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="redirect_to" value="dashboard">
                                             <button type="submit" class="aq-device-delete">{{ __('ui.delete') }}</button>
                                         </form>
                                     </div>
@@ -2350,16 +2351,17 @@
             <form id="editDeviceForm" method="POST">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="redirect_to" value="dashboard">
 
                 <div class="aq-modal-grid">
                     <div class="aq-modal-field">
-                        <label for="editName">{{ __('ui.device_name') }}</label>
+                        <label for="editName">{{ __('ui.device_name') }} <span class="text-red-500">*</span></label>
                         <input type="text" id="editName" name="name" required>
                     </div>
 
                     <div class="aq-modal-field">
-                        <label for="editCode">{{ __('ui.device_code') }}</label>
-                        <input type="text" id="editCode" name="device_code" required>
+                        <label for="editCode">{{ __('ui.device_code') }} <span class="text-xs font-normal text-gray-400">(unik & permanen)</span></label>
+                        <input type="text" id="editCode" readonly style="background: #F3F4F6; color: #4B5563; font-family: monospace; cursor: not-allowed;">
                     </div>
 
                     <div class="aq-modal-field">

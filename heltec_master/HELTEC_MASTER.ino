@@ -3,22 +3,31 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
-#include <HTTPClient.h>
+#include <PubSubClient.h>
 #include "ADS1X15.h"
 #include <SPI.h>
 #include <SD.h>
 #include "RTClib.h"
 
 // ==========================================
-// 1. KONFIGURASI WIFI & SERVER
+// 1. KONFIGURASI WIFI & MQTT BROKER
 // ==========================================
 const char* ssid = "inode-A002";
 const char* password = "stasrg2024";
-// const char* ssid = "hotspott";
-// const char* password = "password";
-const char* serverName = "https://dev-aquaculture.stas-rg.com/api/sensor-data";
+
+// --- PENGATURAN MQTT BROKER ---
+// Gunakan IP lokal server (misal: "192.168.1.50") atau public broker (misal: "broker.emqx.io" / "test.mosquitto.org")
+const char* mqtt_server = "broker.emqx.io";
+const int   mqtt_port   = 1883;
+const char* mqtt_user   = ""; // Kosongkan jika tanpa auth
+const char* mqtt_pass   = ""; // Kosongkan jika tanpa auth
+const char* mqtt_topic_telemetry = "toksisitas/sensor-data";
+
+// Kode unik perangkat (sesuaikan dengan kode yang terdaftar di Web Dashboard)
 const char* device_code = "DEV-9TQZXJVL";
+
+WiFiClient espClient;
+PubSubClient mqttClient(espClient);
 
 // ==========================================
 // 2. DEFINISI PIN & OBJEK
@@ -141,6 +150,45 @@ void connectWiFi() {
 }
 
 // ================================================================
+// 6.5 FUNGSI KONEKSI MQTT BROKER
+// ================================================================
+unsigned long lastMqttReconnectAttempt = 0;
+
+boolean reconnectMQTT() {
+  if (WiFi.status() != WL_CONNECTED) {
+    return false;
+  }
+
+  Serial.print("[MQTT] Menghubungkan ke broker: ");
+  Serial.print(mqtt_server);
+  Serial.print(":");
+  Serial.println(mqtt_port);
+
+  String clientId = "ESP32-HELTEC-" + String(device_code) + "-" + String(random(0xffff), HEX);
+  boolean connected = false;
+
+  if (strlen(mqtt_user) > 0) {
+    connected = mqttClient.connect(clientId.c_str(), mqtt_user, mqtt_pass);
+  } else {
+    connected = mqttClient.connect(clientId.c_str());
+  }
+
+  if (connected) {
+    Serial.println("[MQTT] Terhubung ke Broker MQTT!");
+    lcd.setCursor(0, 1);
+    lcd.print("MQTT ONLINE     ");
+  } else {
+    Serial.print("[MQTT] Gagal terhubung, rc=");
+    Serial.println(mqttClient.state());
+    lcd.setCursor(0, 1);
+    lcd.print("MQTT FAIL rc=");
+    lcd.print(mqttClient.state());
+  }
+
+  return connected;
+}
+
+// ================================================================
 // 7. SETUP UTAMA
 // ================================================================
 void setup() {
@@ -196,6 +244,13 @@ void setup() {
 
   // 7. Jalankan Koneksi WiFi
   connectWiFi();
+
+  // 8. Konfigurasi Client MQTT
+  mqttClient.setServer(mqtt_server, mqtt_port);
+  mqttClient.setBufferSize(512); // Buffer untuk JSON lengkap 7 sensor
+  if (WiFi.status() == WL_CONNECTED) {
+    reconnectMQTT();
+  }
 
   delay(1500);
   lcd.clear();
@@ -378,29 +433,31 @@ void updateLCD() {
       page = 4;
       break;
 
-    case 4:  // Page 5: Status WiFi
+    case 4:  // Page 5: Status WiFi & MQTT
       lcd.print("WiFi: ");
       lcd.print(WiFi.status() == WL_CONNECTED ? "ON" : "OFF");
       lcd.setCursor(0, 1);
-      lcd.print("STAS-RG SENDING");
+      lcd.print("MQTT: ");
+      lcd.print(mqttClient.connected() ? "ONLINE " : "RETRY  ");
       page = 0;
       break;
   }
 }
 
 // ===========================================================
-// 11. FUNGSI KIRIM DATA KE WEB LARAVEL
-// ===========================================================oke
-void sendToLaravel() {
-  if (WiFi.status() == WL_CONNECTED) {
-    WiFiClientSecure client;
-    client.setInsecure();
+// 11. FUNGSI KIRIM DATA TELEMETRI VIA MQTT BROKER
+// ===========================================================
+void sendToMQTT() {
+  if (WiFi.status() != WL_CONNECTED) {
+    return;
+  }
 
-    HTTPClient http;
-    http.begin(client, serverName);
-    http.addHeader("Content-Type", "application/json");
-    http.addHeader("User-Agent", "ESP32-STAS-RG");
+  // Jika MQTT terputus, coba sambungkan kembali
+  if (!mqttClient.connected()) {
+    reconnectMQTT();
+  }
 
+  if (mqttClient.connected()) {
     String payload = "{\"device_code\":\"" + String(device_code) + "\",";
     payload += "\"env_temperature\":0.00,";
     payload += "\"water_temperature\":" + String(suhuC, 2) + ",";
@@ -418,14 +475,19 @@ void sendToLaravel() {
     payload += "\"orp_mv\":" + String(orpVal, 2) + ",";
     payload += "\"risk_level\":0.00}";
 
-    int httpResponseCode = http.POST(payload);
+    // 1. Publish ke topik umum
+    boolean pubGeneral = mqttClient.publish(mqtt_topic_telemetry, payload.c_str());
 
-    if (httpResponseCode > 0) {
-      Serial.printf("[WEB] Berhasil! Respon: %d\n", httpResponseCode);
+    // 2. Publish ke topik khusus device (toksisitas/devices/{device_code}/telemetry)
+    String deviceTopic = "toksisitas/devices/" + String(device_code) + "/telemetry";
+    boolean pubDevice = mqttClient.publish(deviceTopic.c_str(), payload.c_str());
+
+    if (pubGeneral || pubDevice) {
+      Serial.printf("[MQTT] Berhasil publish ke topik: %s\n", mqtt_topic_telemetry);
+      Serial.println("[MQTT] Payload: " + payload);
     } else {
-      Serial.printf("[WEB] Error! Kode: %d\n", httpResponseCode);
+      Serial.println("[MQTT] Gagal publish data ke broker!");
     }
-    http.end();
   }
 }
 
@@ -483,6 +545,21 @@ void logToSD_Full() {
 // 12. MAIN LOOP
 // ======================================================
 void loop() {
+  // 0. Pertahankan koneksi MQTT
+  if (WiFi.status() == WL_CONNECTED) {
+    if (!mqttClient.connected()) {
+      unsigned long now = millis();
+      if (now - lastMqttReconnectAttempt >= 5000) {
+        lastMqttReconnectAttempt = now;
+        if (reconnectMQTT()) {
+          lastMqttReconnectAttempt = 0;
+        }
+      }
+    } else {
+      mqttClient.loop();
+    }
+  }
+
   // 1. Baca Sensor (Tiap 1 Detik biar pembacaan ADC stabil & tidak loncat)
   if (millis() - lastSensorRead >= 1000) {
     readSuhu();
@@ -503,11 +580,11 @@ void loop() {
     digitalWrite(LED_PIN, !digitalRead(LED_PIN));  // Indikator kedip
   }
 
-  // 3. Kirim ke Web Laravel (Tiap 15 Detik)
+  // 3. Kirim ke Broker MQTT (Tiap 15 Detik)
   if (millis() - lastWebSend >= 15000) {
     // Cek koneksi WiFi sebelum maksa ngirim data
     if (WiFi.status() == WL_CONNECTED) {
-      sendToLaravel();
+      sendToMQTT();
     } else {
       Serial.println("[WIFI] Koneksi terputus! Mencoba nyambung ulang...");
       WiFi.reconnect(); // Auto reconnect tanpa bikin sistem macet

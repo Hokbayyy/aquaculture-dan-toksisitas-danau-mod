@@ -5,61 +5,37 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\SensorReading;
-use App\Services\SensorCalibrationService;
+use App\Services\TelemetryIngestionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use InvalidArgumentException;
 
 class SensorDataController extends Controller
 {
+    public function __construct(
+        protected TelemetryIngestionService $telemetryService
+    ) {}
+
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'device_code'       => 'required|exists:devices,device_code',
-            'env_temperature'   => 'nullable|numeric',
-            'water_temperature' => 'nullable|numeric',
-            'ph'                => 'nullable|numeric|between:0,14',
-            'dissolved_oxygen'  => 'nullable|numeric',
-            'risk_level'        => 'nullable|numeric|between:0,100',
-            'turbidity_ntu'     => 'nullable|numeric',
-            'ec_s_m'            => 'nullable|numeric',
-            'tds_ppm'           => 'nullable|numeric',
-            'tds_ec_mod'        => 'nullable|numeric',
-            'orp_mv'            => 'nullable|numeric',
-        ]);
+        try {
+            $result = $this->telemetryService->ingest($request->all(), 'http');
 
-        if ($validator->fails()) {
             return response()->json([
-                'status' => 'error',
-                'errors' => $validator->errors(),
+                'status' => 'success',
+                'data'   => $result['reading'],
+                'wqi'    => $result['wqi'],
+            ], 201);
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
             ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal memproses data telemetri: ' . $e->getMessage(),
+            ], 500);
         }
-
-        $device = Device::where('device_code', $request->device_code)->with('activeCalibration')->first();
-
-        $sensorValues = $request->only(SensorCalibrationService::FIELDS);
-        [$sensorValues, $rawValues] = SensorCalibrationService::apply($sensorValues, $device->activeCalibration);
-
-        $reading = SensorReading::create([
-            'device_id'         => $device->id,
-            'device_calibration_id' => $device->activeCalibration?->id,
-            'env_temperature'   => $request->env_temperature,
-            'water_temperature' => $sensorValues['water_temperature'] ?? null,
-            'ph'                => $sensorValues['ph'] ?? null,
-            'dissolved_oxygen'  => $sensorValues['dissolved_oxygen'] ?? null,
-            'risk_level'        => $request->risk_level,
-            'turbidity_ntu'     => $sensorValues['turbidity_ntu'] ?? null,
-            'ec_s_m'            => $sensorValues['ec_s_m'] ?? null,
-            'tds_ppm'           => $sensorValues['tds_ppm'] ?? null,
-            'tds_ec_mod'        => $request->tds_ec_mod,
-            'orp_mv'            => $sensorValues['orp_mv'] ?? null,
-            'raw_values'        => $rawValues,
-            'reading_time'      => now(),
-        ]);
-
-        return response()->json([
-            'status' => 'success',
-            'data'   => $reading,
-        ], 201);
     }
 
     public function index(Request $request)
@@ -111,5 +87,4 @@ class SensorDataController extends Controller
             'data'   => $readings,
         ]);
     }
-
 }

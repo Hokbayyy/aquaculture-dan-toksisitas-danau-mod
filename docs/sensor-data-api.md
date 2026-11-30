@@ -1,5 +1,10 @@
 # API Dokumentasi: Sensor Data Endpoint
 
+> **PENTING / PERHATIAN:**
+> Mulai versi 2.0.0, **komunikasi utama mikrokontroler menggunakan protokol MQTT** (`php artisan mqtt:subscribe`).
+> Endpoint HTTP `POST /api/sensor-data` di bawah ini dipertahankan sebagai **fallback / mode sekunder**.
+> Silakan lihat panduan lengkap MQTT di [docs/mqtt-guide.md](mqtt-guide.md).
+
 **Endpoint:** `POST /api/sensor-data`
 **Versi:** 1.1.0
 **Tanggal Update:** 13 Mei 2026
