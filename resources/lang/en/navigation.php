@@ -15,6 +15,14 @@ return [
     'latest_notifications' => 'Latest Notifications',
     'settings' => 'Settings',
 
+    // Sidebar sections
+    'section_monitoring' => 'Monitoring',
+    'section_analytics' => 'Analytics & Help',
+    'section_account' => 'Account',
+    'collapse_sidebar' => 'Collapse Sidebar',
+    'expand_sidebar' => 'Expand Sidebar',
+    'new_badge' => 'new',
+
     // Brand
     'brand_tagline' => 'Water quality monitoring',
 

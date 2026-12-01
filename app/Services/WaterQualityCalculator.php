@@ -58,7 +58,7 @@ class WaterQualityCalculator
             $q = self::calculateDoSubIndex((float) $do);
             $w = self::WEIGHTS['dissolved_oxygen'];
             $subIndices['dissolved_oxygen'] = [
-                'name' => 'Dissolved Oxygen (DO)',
+                'name' => 'Oksigen Terlarut (DO)',
                 'val'  => $do,
                 'unit' => 'mg/L',
                 'score' => round($q, 1),
@@ -73,7 +73,7 @@ class WaterQualityCalculator
             $q = self::calculatePhSubIndex((float) $ph);
             $w = self::WEIGHTS['ph'];
             $subIndices['ph'] = [
-                'name' => 'pH Level',
+                'name' => 'Kadar pH',
                 'val'  => $ph,
                 'unit' => '',
                 'score' => round($q, 1),
@@ -103,7 +103,7 @@ class WaterQualityCalculator
             $q = self::calculateTurbiditySubIndex((float) $turb);
             $w = self::WEIGHTS['turbidity_ntu'];
             $subIndices['turbidity_ntu'] = [
-                'name' => 'Kekeruhan (Turbidity)',
+                'name' => 'Kekeruhan',
                 'val'  => $turb,
                 'unit' => 'NTU',
                 'score' => round($q, 1),
@@ -133,7 +133,7 @@ class WaterQualityCalculator
             $q = self::calculateTdsSubIndex((float) $tds);
             $w = self::WEIGHTS['tds_ppm'];
             $subIndices['tds_ppm'] = [
-                'name' => 'TDS',
+                'name' => 'Padatan Terlarut (TDS)',
                 'val'  => $tds,
                 'unit' => 'ppm',
                 'score' => round($q, 1),
@@ -148,7 +148,7 @@ class WaterQualityCalculator
             $q = self::calculateEcSubIndex((float) $ec);
             $w = self::WEIGHTS['ec_s_m'];
             $subIndices['ec_s_m'] = [
-                'name' => 'EC',
+                'name' => 'Konduktivitas (EC)',
                 'val'  => $ec,
                 'unit' => 'S/m',
                 'score' => round($q, 1),

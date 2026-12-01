@@ -14,7 +14,11 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::where('role', 'user')->get();
+        $users = User::where('role', 'user')
+            ->withCount('devices')
+            ->latest()
+            ->get();
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -41,16 +45,11 @@ class UserController extends Controller
                 'role' => 'user',
             ]);
 
-            return redirect()->route('users.index')->with('success', 'User created successfully.');
+            return redirect()->route('users.index')->with('success', 'Pengguna berhasil ditambahkan.');
         } catch (\Exception $e) {
             \Log::error('Error creating user: ' . $e->getMessage());
-            return redirect()->back()->withInput()->with('error', 'Failed to create user. Please try again.');
+            return redirect()->back()->withInput()->with('error', 'Gagal menambahkan pengguna. Silakan coba lagi.');
         }
-    }
-
-    public function show(User $user)
-    {
-        return view('admin.users.show', compact('user'));
     }
 
     public function edit(User $user)
@@ -80,10 +79,10 @@ class UserController extends Controller
 
             $user->update($data);
 
-            return redirect()->route('users.index')->with('success', 'User updated successfully.');
+            return redirect()->route('users.index')->with('success', 'Data pengguna berhasil diperbarui.');
         } catch (\Exception $e) {
             \Log::error('Error updating user: ' . $e->getMessage());
-            return redirect()->back()->withInput()->with('error', 'Failed to update user. Please try again.');
+            return redirect()->back()->withInput()->with('error', 'Gagal memperbarui pengguna. Silakan coba lagi.');
         }
     }
 
@@ -91,10 +90,10 @@ class UserController extends Controller
     {
         try {
             $user->delete();
-            return redirect()->route('users.index')->with('success', 'User deleted successfully.');
+            return redirect()->route('users.index')->with('success', 'Pengguna berhasil dihapus.');
         } catch (\Exception $e) {
             \Log::error('Error deleting user: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Failed to delete user. Please try again.');
+            return redirect()->back()->with('error', 'Gagal menghapus pengguna. Silakan coba lagi.');
         }
     }
 }

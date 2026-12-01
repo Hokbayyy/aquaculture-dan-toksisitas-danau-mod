@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">{{ __('ui.profile') }} — Pengaturan Profil & Keamanan Akun</x-slot>
+    <x-slot name="title">{{ __('ui.profile') }} â€” Pengaturan Profil & Keamanan Akun</x-slot>
     @php
         $profileInitials = collect(explode(' ', trim($user->name ?? 'Akun')))
             ->filter()
@@ -7,17 +7,17 @@
             ->map(fn ($part) => strtoupper(mb_substr($part, 0, 1)))
             ->implode('');
         $profileDeviceCount = $user->devices()->count();
-        $profileLocaleLabel = session('locale', app()->getLocale()) === 'id' ? 'Indonesia' : 'English';
-        $profileRoleLabel = ucfirst(str_replace('_', ' ', $user->role ?? 'member'));
-        $profilePhoneLabel = filled($user->phone ?? null) ? $user->phone : __('ui.not_added');
-        $profileHomeRoute = ($user->role ?? null) === 'admin' ? route('admin.dashboard') : route('user.dashboard');
+        $profileLocaleLabel = 'Indonesia';
+        $profileRoleLabel = ($user->role ?? 'user') === 'admin' ? 'Administrator' : 'Pengguna';
+        $profilePhoneLabel = filled($user->phone ?? null) ? $user->phone : 'Belum ditambahkan';
+        $profileHomeRoute = route('user.dashboard');
     @endphp
 
     <div class="aq-profile-page">
         <style>
             .aq-profile-page {
-                padding: 32px 24px 64px;
-                background: #F8F9FA;
+                padding: 28px 24px 64px;
+                background: #F3F6F5;
                 font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             }
 
@@ -35,44 +35,48 @@
 
             .aq-profile-intro {
                 display: flex;
-                align-items: flex-end;
+                align-items: center;
                 justify-content: space-between;
-                gap: 18px;
+                gap: 20px;
                 margin-bottom: 24px;
+                padding: 22px 26px;
+                border-radius: 16px;
+                background: #FFFFFF;
+                border: 1px solid #E5ECE9;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
             }
 
             .aq-profile-intro-copy {
-                max-width: 720px;
+                max-width: 680px;
             }
 
             .aq-profile-kicker {
                 display: inline-flex;
                 align-items: center;
-                padding: 6px 14px;
+                gap: 6px;
+                padding: 5px 12px;
                 border-radius: 999px;
-                background: rgba(10, 182, 0, 0.08);
-                border: 1px solid rgba(10, 182, 0, 0.18);
-                color: #0AB600;
-                font-size: 0.74rem;
+                background: #ECFDF5;
+                border: 1px solid #D1FAE5;
+                color: #15803D;
+                font-size: 0.72rem;
                 font-weight: 700;
-                letter-spacing: 0.06em;
-                text-transform: uppercase;
             }
 
             .aq-profile-intro h1 {
-                margin: 14px 0 0;
+                margin: 10px 0 0;
                 color: #111827;
-                font-size: clamp(2rem, 3.5vw, 3rem);
+                font-size: clamp(1.35rem, 2.2vw, 1.75rem);
                 font-weight: 800;
-                letter-spacing: -0.04em;
-                line-height: 1.1;
+                letter-spacing: -0.025em;
+                line-height: 1.2;
             }
 
             .aq-profile-intro p {
-                margin: 8px 0 0;
-                color: #4B5563;
-                font-size: 0.96rem;
-                line-height: 1.6;
+                margin: 5px 0 0;
+                color: #6B7280;
+                font-size: 0.88rem;
+                line-height: 1.5;
             }
 
             .aq-profile-chipbar {
@@ -85,11 +89,11 @@
             .aq-profile-chip {
                 display: inline-flex;
                 flex-direction: column;
-                min-width: 150px;
+                min-width: 145px;
                 padding: 12px 16px;
                 border-radius: 14px;
-                background: #FFFFFF;
-                border: 1px solid #E5E7EB;
+                background: #F8FAF9;
+                border: 1px solid #E5ECE9;
             }
 
             .aq-profile-chip strong {
@@ -102,7 +106,7 @@
             .aq-profile-chip span {
                 margin-top: 4px;
                 color: #6B7280;
-                font-size: 0.78rem;
+                font-size: 0.75rem;
                 font-weight: 600;
             }
 
@@ -115,14 +119,15 @@
 
             .aq-profile-summary,
             .aq-profile-section {
-                border-radius: 20px;
-                border: 1px solid #E5E7EB;
+                border-radius: 16px;
+                border: 1px solid #E5ECE9;
                 background: #FFFFFF;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
             }
 
             .aq-profile-summary {
                 position: sticky;
-                top: 108px;
+                top: 84px;
                 overflow: hidden;
             }
 
@@ -144,7 +149,7 @@
                 padding: 4px 10px;
                 border-radius: 999px;
                 background: rgba(10, 182, 0, 0.08);
-                color: #0AB600;
+                color: #1B6B2F;
                 font-size: 0.72rem;
                 font-weight: 700;
                 letter-spacing: 0.04em;
@@ -166,7 +171,7 @@
 
             .aq-profile-summary-action:hover {
                 background: rgba(10, 182, 0, 0.08);
-                color: #0AB600;
+                color: #1B6B2F;
                 border-color: rgba(10, 182, 0, 0.2);
             }
 
@@ -181,7 +186,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                color: #0AB600;
+                color: #1B6B2F;
                 font-size: 2.4rem;
                 font-weight: 800;
             }
@@ -308,7 +313,7 @@
                 padding: 4px 10px;
                 border-radius: 999px;
                 background: rgba(10, 182, 0, 0.08);
-                color: #0AB600;
+                color: #1B6B2F;
                 font-size: 0.72rem;
                 font-weight: 700;
                 white-space: nowrap;
@@ -338,7 +343,7 @@
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
-                color: #0AB600;
+                color: #1B6B2F;
                 font-size: 2.2rem;
                 font-weight: 800;
             }
@@ -393,16 +398,16 @@
                 justify-content: center;
                 padding: 11px 18px;
                 border-radius: 10px;
-                background: #0AB600;
-                border: 1px solid #0AB600;
+                background: #1B6B2F;
+                border: 1px solid #1B6B2F;
                 color: #fff;
                 font-size: 0.88rem;
                 font-weight: 700;
             }
 
             .aq-profile-primary-btn:hover {
-                background: #089A00;
-                border-color: #089A00;
+                background: #14532D;
+                border-color: #14532D;
                 transform: translateY(-1px);
             }
 
@@ -453,7 +458,7 @@
             }
 
             .aq-profile-field input:focus {
-                border-color: #0AB600;
+                border-color: #1B6B2F;
                 background: #FFFFFF;
                 outline: none;
                 box-shadow: 0 0 0 3px rgba(10, 182, 0, 0.12);
@@ -490,11 +495,11 @@
                 align-items: center;
                 padding: 6px 12px;
                 border-radius: 8px;
-                background: #E8F8E8;
-                color: #088E00;
+                background: #ECFDF5;
+                color: #15803D;
                 font-size: 0.8rem;
                 font-weight: 600;
-                border: 1px solid #BBEABE;
+                border: 1px solid #BBF7D0;
             }
 
             .aq-profile-danger-copy {
@@ -574,7 +579,7 @@
         <section class="aq-profile-shell">
             <div class="aq-profile-intro">
                 <div class="aq-profile-intro-copy">
-                    <span class="aq-profile-kicker">Profile Settings</span>
+                    <span class="aq-profile-kicker">Pengaturan Profil</span>
                     <h1>{{ __('ui.profile_title') }}</h1>
                     <p>
                         {{ __('ui.profile_intro') }}

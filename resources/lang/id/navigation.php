@@ -15,6 +15,14 @@ return [
     'latest_notifications' => 'Notifikasi Terbaru',
     'settings' => 'Pengaturan',
 
+    // Sidebar sections
+    'section_monitoring' => 'Pemantauan',
+    'section_analytics' => 'Analisis & Bantuan',
+    'section_account' => 'Akun',
+    'collapse_sidebar' => 'Kecilkan Sidebar',
+    'expand_sidebar' => 'Perluas Sidebar',
+    'new_badge' => 'baru',
+
     // Brand
     'brand_tagline' => 'Pemantauan kualitas air',
 

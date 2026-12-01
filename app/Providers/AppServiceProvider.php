@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
 
     Route::middleware('web')
         ->group(base_path('routes/web.php'));
-        View::composer('layouts.navigation', function ($view) {
+        View::composer('layouts.topbar', function ($view) {
             $user = Auth::user();
             $notifications = [];
 

@@ -146,16 +146,16 @@ public function show($deviceId, Request $request)
     foreach ($readingsLama as $r) {
         $timeStr = $r->reading_time->format('d M Y H:i:s');
         if ($r->turbidity_ntu !== null && $r->turbidity_ntu > $thresholds['turbidity_ntu']['max']) {
-            $notifications[] = "Turbidity tinggi ({$r->turbidity_ntu} NTU) pada {$timeStr}";
+            $notifications[] = "Kekeruhan tinggi ({$r->turbidity_ntu} NTU) pada {$timeStr}";
         }
         if ($r->ec_s_m !== null && $r->ec_s_m > $thresholds['ec_s_m']['max']) {
-            $notifications[] = "Konduktivitas tinggi ({$r->ec_s_m} us/m) pada {$timeStr}";
+            $notifications[] = "Konduktivitas tinggi ({$r->ec_s_m} S/m) pada {$timeStr}";
         }
         if ($r->tds_ppm !== null && $r->tds_ppm > $thresholds['tds_ppm']['max']) {
-            $notifications[] = "TDS tinggi ({$r->tds_ppm} PPM) pada {$timeStr}";
+            $notifications[] = "Padatan terlarut (TDS) tinggi ({$r->tds_ppm} ppm) pada {$timeStr}";
         }
         if ($r->orp_mv !== null && ($r->orp_mv < $thresholds['orp_mv']['min'] || $r->orp_mv > $thresholds['orp_mv']['max'])) {
-            $notifications[] = "ORP tidak ideal ({$r->orp_mv} mV) pada {$timeStr}";
+            $notifications[] = "Potensial redoks (ORP) tidak ideal ({$r->orp_mv} mV) pada {$timeStr}";
         }
     }
 

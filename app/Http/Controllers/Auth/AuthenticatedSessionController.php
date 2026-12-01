@@ -29,8 +29,14 @@ class AuthenticatedSessionController extends Controller
 
         // Tambahkan pengecekan role
         if (Auth::user()->role === 'admin') {
-            return redirect()->intended(route('admin.dashboard'));
+            return redirect()->intended(route('user.dashboard'));
         }
+
+        $intended = $request->session()->get('url.intended');
+        if (is_string($intended) && preg_match('#^/(admin|users|products|dashboard)(/|$)#i', parse_url($intended, PHP_URL_PATH) ?? '')) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('user.dashboard'));
     }
 

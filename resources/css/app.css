@@ -6,28 +6,28 @@
 @tailwind utilities;
 
 :root {
-    --primary: #0AB600;
-    --primary-hover: #089A00;
-    --primary-subtle: rgba(10, 182, 0, 0.07);
-    --primary-muted: rgba(10, 182, 0, 0.12);
-    --bg: #F8F9FA;
+    --primary: #1B6B2F;
+    --primary-hover: #14532D;
+    --primary-subtle: rgba(27, 107, 47, 0.08);
+    --primary-muted: rgba(27, 107, 47, 0.14);
+    --bg: #F3F6F5;
     --surface: #FFFFFF;
-    --surface-alt: #F1F3F5;
-    --surface-raised: #FAFBFC;
-    --border: #E5E7EB;
-    --border-subtle: #F0F1F3;
-    --border-strong: #D1D5DB;
+    --surface-alt: #F7FAF8;
+    --surface-raised: #F8FAF9;
+    --border: #E5ECE9;
+    --border-subtle: #EDF2F0;
+    --border-strong: #CBD8D2;
     --text-primary: #111827;
     --text-secondary: #4B5563;
     --text-tertiary: #9CA3AF;
     --text-inverse: #FFFFFF;
-    --success: #0AB600;
-    --warning: #F59E0B;
-    --danger: #EF4444;
+    --success: #16A34A;
+    --warning: #D97706;
+    --danger: #DC2626;
     --offline: #9CA3AF;
-    --hero-dark: #0F1A12;
-    --hero-mid: #132A18;
-    --hero-accent: #0AB600;
+    --hero-dark: #14532D;
+    --hero-mid: #1B6B2F;
+    --hero-accent: #16A34A;
 }
 
 body {
