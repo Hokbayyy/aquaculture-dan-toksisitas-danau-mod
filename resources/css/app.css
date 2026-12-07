@@ -6,50 +6,205 @@
 @tailwind utilities;
 
 :root {
-    --primary: #1B6B2F;
-    --primary-hover: #14532D;
-    --primary-subtle: rgba(27, 107, 47, 0.08);
-    --primary-muted: rgba(27, 107, 47, 0.14);
-    --bg: #F3F6F5;
-    --surface: #FFFFFF;
-    --surface-alt: #F7FAF8;
-    --surface-raised: #F8FAF9;
-    --border: #E5ECE9;
-    --border-subtle: #EDF2F0;
-    --border-strong: #CBD8D2;
-    --text-primary: #111827;
-    --text-secondary: #4B5563;
-    --text-tertiary: #9CA3AF;
-    --text-inverse: #FFFFFF;
-    --success: #16A34A;
-    --warning: #D97706;
-    --danger: #DC2626;
-    --offline: #9CA3AF;
-    --hero-dark: #14532D;
-    --hero-mid: #1B6B2F;
-    --hero-accent: #16A34A;
+ --primary: #1B6B2F;
+ --primary-hover: #14532D;
+ --primary-subtle: rgba(27, 107, 47, 0.08);
+ --primary-muted: rgba(27, 107, 47, 0.14);
+ --bg: #F3F6F5;
+ --surface: #FFFFFF;
+ --surface-alt: #F7FAF8;
+ --surface-raised: #F8FAF9;
+ --border: #E5ECE9;
+ --border-subtle: #EDF2F0;
+ --border-strong: #CBD8D2;
+ --text-primary: #111827;
+ --text-secondary: #4B5563;
+ --text-tertiary: #9CA3AF;
+ --text-inverse: #FFFFFF;
+ --success: #16A34A;
+ --warning: #D97706;
+ --danger: #DC2626;
+ --offline: #9CA3AF;
+ --hero-dark: #14532D;
+ --hero-mid: #1B6B2F;
+ --hero-accent: #16A34A;
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background-color: var(--bg);
-    color: var(--text-primary);
+ font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+ background-color: var(--bg);
+ color: var(--text-primary);
+}
+
+/* Remove all shadows globally */
+*,
+*::before,
+*::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
 }
 
 /* Hide scrollbars globally across all browsers while keeping scrolling fully functional */
 html,
 body,
 * {
-    -ms-overflow-style: none !important;  /* IE and Edge */
-    scrollbar-width: none !important;     /* Firefox */
+ -ms-overflow-style: none !important; /* IE and Edge */
+ scrollbar-width: none !important; /* Firefox */
 }
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 *::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    background: transparent !important;
+ display: none !important;
+ width: 0 !important;
+ height: 0 !important;
+ background: transparent !important;
 }
 
+
+/* =========================================================================
+   UNIFIED ACCESSIBILITY DARK MODE (html.aq-dark) FOR DASHBOARD & INNER PAGES
+   ========================================================================= */
+html.aq-dark {
+    --bg: #0C130F;
+    --surface: #131D17;
+    --surface-alt: #18251E;
+    --surface-raised: #17231C;
+    --border: #23342A;
+    --border-subtle: #1C2B22;
+    --border-strong: #2E4437;
+    --text-primary: #F1F6F3;
+    --text-secondary: #A5B8AD;
+    --text-tertiary: #758A7E;
+    color-scheme: dark;
+}
+
+html.aq-dark body,
+html.aq-dark .aq-app-shell,
+html.aq-dark .aq-profile-page {
+    background-color: #0C130F !important;
+    color: #F1F6F3 !important;
+}
+
+html.aq-dark .aq-sidebar,
+html.aq-dark .aq-sidebar__foot,
+html.aq-dark .aq-topbar,
+html.aq-dark .aq-topbar__dropdown {
+    background: #121B16 !important;
+    border-color: #23342A !important;
+}
+
+html.aq-dark .aq-sidebar__head,
+html.aq-dark .aq-topbar__drop-head,
+html.aq-dark .aq-topbar__profile-head {
+    border-color: #23342A !important;
+    background: #16221B !important;
+}
+
+html.aq-dark .aq-sidebar__credit,
+html.aq-dark .aq-topbar__conn-strip {
+    background: #16221B !important;
+    border-color: #23342A !important;
+    color: #A5B8AD !important;
+}
+
+html.aq-dark .aq-sidebar__brand-copy strong { color: #4ADE80 !important; }
+html.aq-dark .aq-sidebar__brand-copy span,
+html.aq-dark .aq-sidebar__credit-copy span,
+html.aq-dark .aq-topbar__profile-role,
+html.aq-dark .aq-topbar__status-sub { color: #9FB2A7 !important; }
+html.aq-dark .aq-sidebar__credit-copy strong,
+html.aq-dark .aq-topbar__profile-name,
+html.aq-dark .aq-topbar__drop-title,
+html.aq-dark .aq-topbar__profile-head-copy strong { color: #F1F6F3 !important; }
+
+html.aq-dark .aq-sidebar__link { color: #C5D4CB !important; }
+html.aq-dark .aq-sidebar__link:hover { background: #1A2920 !important; color: #4ADE80 !important; }
+html.aq-dark .aq-sidebar__link.is-active { background: #1B6B2F !important; color: #FFFFFF !important; }
+html.aq-dark .aq-sidebar__link-icon { color: #8FA698 !important; }
+html.aq-dark .aq-sidebar__link.is-active .aq-sidebar__link-icon { color: #FFFFFF !important; }
+
+html.aq-dark .aq-topbar__status-pill {
+    background: rgba(10, 182, 0, 0.14) !important;
+    border-color: rgba(74, 222, 128, 0.25) !important;
+    color: #86EFAC !important;
+}
+html.aq-dark .aq-topbar__iconbtn,
+html.aq-dark .aq-topbar__menu-item { color: #D3E0D8 !important; }
+html.aq-dark .aq-topbar__menu-item:hover { background: #1A2920 !important; color: #4ADE80 !important; }
+
+/* Dashboard cards, surfaces, tables, borders & typography */
+html.aq-dark .bg-white,
+html.aq-dark .aq-profile-intro,
+html.aq-dark .aq-profile-summary,
+html.aq-dark .aq-profile-section,
+html.aq-dark .aq-profile-modal-card {
+    background-color: #131D17 !important;
+    border-color: #23342A !important;
+}
+
+html.aq-dark .bg-\[\#F8FAF9\],
+html.aq-dark .bg-\[\#F3F6F5\],
+html.aq-dark .bg-\[\#FAFBFC\],
+html.aq-dark .bg-\[\#F4F9F6\],
+html.aq-dark .bg-\[\#F7FAF8\],
+html.aq-dark .bg-\[\#F9FAFB\],
+html.aq-dark .aq-profile-chip,
+html.aq-dark .aq-profile-stat,
+html.aq-dark .aq-profile-summary-pill,
+html.aq-dark .aq-profile-upload-card {
+    background-color: #18251E !important;
+    border-color: #25382D !important;
+}
+
+html.aq-dark .bg-\[\#F0FDF4\],
+html.aq-dark .bg-\[\#ECFDF5\] {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+html.aq-dark .bg-\[\#F0F9FF\] {
+    background-color: rgba(14, 165, 233, 0.12) !important;
+    border-color: rgba(56, 189, 248, 0.28) !important;
+    color: #BAE6FD !important;
+}
+
+html.aq-dark .border-\[\#E5ECE9\],
+html.aq-dark .border-\[\#EEF2F0\],
+html.aq-dark .border-\[\#DCE6E0\],
+html.aq-dark .border-\[\#D8E2DD\],
+html.aq-dark .border-\[\#E5E7EB\],
+html.aq-dark .divide-\[\#E5E7EB\] > :not([hidden]) ~ :not([hidden]) {
+    border-color: #23342A !important;
+}
+
+html.aq-dark .text-\[\#111827\],
+html.aq-dark .text-\[\#0D2016\],
+html.aq-dark .aq-profile-intro h1,
+html.aq-dark .aq-profile-summary-copy h2,
+html.aq-dark .aq-profile-section-head h3,
+html.aq-dark .aq-profile-chip strong,
+html.aq-dark .aq-profile-stat strong {
+    color: #F1F6F3 !important;
+}
+
+html.aq-dark .text-\[\#374151\],
+html.aq-dark .text-\[\#4B5563\],
+html.aq-dark .text-\[\#6B7280\],
+html.aq-dark .aq-profile-intro p,
+html.aq-dark .aq-profile-summary-copy p,
+html.aq-dark .aq-profile-summary-copy span,
+html.aq-dark .aq-profile-section-head p,
+html.aq-dark .aq-profile-chip span,
+html.aq-dark .aq-profile-stat span,
+html.aq-dark .aq-profile-field label {
+    color: #A5B8AD !important;
+}
+
+html.aq-dark input:not([type="checkbox"]):not([type="radio"]),
+html.aq-dark select,
+html.aq-dark textarea {
+    background-color: #16221B !important;
+    border-color: #283C30 !important;
+    color: #F1F6F3 !important;
+}

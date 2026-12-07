@@ -1,26 +1,47 @@
 <x-guest-layout>
-    <x-slot name="title">Reset Kata Sandi</x-slot>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+ <x-slot name="title">Lupa Kata Sandi</x-slot>
+ <x-slot name="heroTitle">Pulihkan akses akun Anda dengan cepat.</x-slot>
+ <x-slot name="heroSubtitle">Kami akan mengirimkan tautan aman untuk mengatur ulang kata sandi ke email terdaftar Anda.</x-slot>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+ <h1 class="lg-title">Lupa kata sandi?</h1>
+ <p class="lg-subtitle">Masukkan alamat email akun Anda, lalu kami akan mengirimkan tautan untuk membuat kata sandi baru.</p>
 
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
+ @if (session('status'))
+ <div class="lg-status">
+ {{ session('status') }}
+ </div>
+ @endif
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+ <form method="POST" action="{{ route('password.email') }}">
+ @csrf
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
+ <div class="lg-field" style="margin-bottom: 20px;">
+ <div class="lg-label-row">
+ <label for="email" class="lg-label">Alamat Email</label>
+ </div>
+ <div class="lg-input-box">
+ <input id="email"
+ type="email"
+ name="email"
+ value="{{ old('email') }}"
+ required
+ autofocus
+ placeholder="nama@email.com"
+ class="lg-input">
+ </div>
+ @error('email')
+ <p class="lg-error">{{ $message }}</p>
+ @enderror
+ </div>
+
+ <button type="submit" class="lg-submit">
+ <span>Kirim Tautan Reset</span>
+ <i class="fa-solid fa-paper-plane text-xs"></i>
+ </button>
+ </form>
+
+ <p class="lg-footer-note">
+ Ingat kata sandi Anda?
+ <a href="{{ route('login') }}">Kembali ke halaman Masuk</a>
+ </p>
 </x-guest-layout>

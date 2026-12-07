@@ -17,7 +17,8 @@ class WaterQualityReading extends Model
         'tds_ppm',
         'tds_ec_mod',
         'orp_mv',
-        'reading_time'
+        'risk_level',
+        'reading_time',
     ];
 
     protected $casts = [

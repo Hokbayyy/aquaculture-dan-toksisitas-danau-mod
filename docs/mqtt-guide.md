@@ -54,8 +54,9 @@ Setiap 15 detik (atau interval yang ditentukan), mikrokontroler mem-publish data
 Pengaturan ada di file `.env` dan `config/mqtt.php`:
 
 ```dotenv
-MQTT_HOST=127.0.0.1
+MQTT_HOST=broker.example.com
 MQTT_PORT=1883
+MQTT_USE_TLS=false
 MQTT_CLIENT_ID=aquasmart-server
 MQTT_USERNAME=
 MQTT_PASSWORD=
@@ -63,7 +64,7 @@ MQTT_TOPIC_TELEMETRY=toksisitas/sensor-data
 MQTT_TOPIC_DEVICE_WILDCARD=toksisitas/devices/+/telemetry
 ```
 
-> **Catatan Broker Publik:** Untuk pengujian cepat tanpa menginstal Mosquitto lokal, Anda dapat mengatur `MQTT_HOST=broker.emqx.io` di file `.env` baik di Laravel maupun di firmware ESP32.
+> **Catatan Firmware (`firmware/heltec_master/HELTEC_MASTER.ino`):** Pastikan konstanta `MQTT_HOST`, `MQTT_PORT`, `MQTT_USE_TLS`, `MQTT_USER`, dan `MQTT_PASS` pada kode ESP32 sesuai dengan konfigurasi broker di atas (termasuk broker produksi untuk `https://dev-aquaculture.stas-rg.com`).
 
 ---
 

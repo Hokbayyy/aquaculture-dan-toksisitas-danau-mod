@@ -65,15 +65,8 @@ class Device extends Model
         return $this->hasOne(DeviceCalibration::class)->whereNull('deactivated_at')->latestOfMany('calibrated_at');
     }
 
-        public function sensorReadings()
+    public function sensorReadings()
     {
         return $this->hasMany(SensorReading::class, 'device_id', 'id');
     }
-    public function latestReadings()
-{
-    return $this->sensorReadings()
-        ->with('waterQuality') // jika pakai relasi 1:1 berdasarkan waktu
-        ->latest()
-        ->take(10);
-}
 }

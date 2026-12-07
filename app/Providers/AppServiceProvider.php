@@ -2,16 +2,14 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-
-use App\Policies\DevicePolicy;
-use Illuminate\Support\Facades\Route;
-use App\Models\SensorReading;
-use Illuminate\Support\Facades\View;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Device;
+use App\Policies\DevicePolicy;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
 
@@ -38,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
     Route::middleware('web')
         ->group(base_path('routes/web.php'));
-        View::composer('layouts.topbar', function ($view) {
+        View::composer('layouts.app', function ($view) {
             $user = Auth::user();
             $notifications = [];
 

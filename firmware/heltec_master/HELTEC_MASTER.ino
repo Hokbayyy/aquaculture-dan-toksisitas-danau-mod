@@ -3,6 +3,7 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 #include "ADS1X15.h"
 #include <SPI.h>
@@ -16,18 +17,20 @@ const char* ssid = "inode-A002";
 const char* password = "stasrg2024";
 
 // --- PENGATURAN MQTT BROKER ---
-// Gunakan IP lokal server (misal: "192.168.1.50") atau public broker (misal: "broker.emqx.io" / "test.mosquitto.org")
-const char* mqtt_server = "broker.emqx.io";
-const int   mqtt_port   = 1883;
-const char* mqtt_user   = ""; // Kosongkan jika tanpa auth
-const char* mqtt_pass   = ""; // Kosongkan jika tanpa auth
-const char* mqtt_topic_telemetry = "toksisitas/sensor-data";
+// Sesuaikan host, port, TLS, dan kredensial sesuai server broker produksi/lokal
+const char*    MQTT_HOST     = "broker.example.com";
+const uint16_t MQTT_PORT     = 1883;
+const bool     MQTT_USE_TLS  = false;
+const char*    MQTT_USER     = ""; // Kosongkan jika tanpa auth
+const char*    MQTT_PASS     = ""; // Kosongkan jika tanpa auth
+const char*    MQTT_TOPIC_TELEMETRY = "toksisitas/sensor-data";
 
 // Kode unik perangkat (sesuaikan dengan kode yang terdaftar di Web Dashboard)
 const char* device_code = "DEV-9TQZXJVL";
 
 WiFiClient espClient;
-PubSubClient mqttClient(espClient);
+WiFiClientSecure espClientSecure;
+PubSubClient mqttClient;
 
 // ==========================================
 // 2. DEFINISI PIN & OBJEK
@@ -160,15 +163,15 @@ boolean reconnectMQTT() {
   }
 
   Serial.print("[MQTT] Menghubungkan ke broker: ");
-  Serial.print(mqtt_server);
+  Serial.print(MQTT_HOST);
   Serial.print(":");
-  Serial.println(mqtt_port);
+  Serial.println(MQTT_PORT);
 
   String clientId = "ESP32-HELTEC-" + String(device_code) + "-" + String(random(0xffff), HEX);
   boolean connected = false;
 
-  if (strlen(mqtt_user) > 0) {
-    connected = mqttClient.connect(clientId.c_str(), mqtt_user, mqtt_pass);
+  if (strlen(MQTT_USER) > 0) {
+    connected = mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASS);
   } else {
     connected = mqttClient.connect(clientId.c_str());
   }
@@ -245,8 +248,14 @@ void setup() {
   // 7. Jalankan Koneksi WiFi
   connectWiFi();
 
-  // 8. Konfigurasi Client MQTT
-  mqttClient.setServer(mqtt_server, mqtt_port);
+  // 8. Konfigurasi Client MQTT (TLS opsional sesuai MQTT_USE_TLS)
+  if (MQTT_USE_TLS) {
+    espClientSecure.setInsecure();
+    mqttClient.setClient(espClientSecure);
+  } else {
+    mqttClient.setClient(espClient);
+  }
+  mqttClient.setServer(MQTT_HOST, MQTT_PORT);
   mqttClient.setBufferSize(512); // Buffer untuk JSON lengkap 7 sensor
   if (WiFi.status() == WL_CONNECTED) {
     reconnectMQTT();
@@ -476,14 +485,14 @@ void sendToMQTT() {
     payload += "\"risk_level\":0.00}";
 
     // 1. Publish ke topik umum
-    boolean pubGeneral = mqttClient.publish(mqtt_topic_telemetry, payload.c_str());
+    boolean pubGeneral = mqttClient.publish(MQTT_TOPIC_TELEMETRY, payload.c_str());
 
     // 2. Publish ke topik khusus device (toksisitas/devices/{device_code}/telemetry)
     String deviceTopic = "toksisitas/devices/" + String(device_code) + "/telemetry";
     boolean pubDevice = mqttClient.publish(deviceTopic.c_str(), payload.c_str());
 
     if (pubGeneral || pubDevice) {
-      Serial.printf("[MQTT] Berhasil publish ke topik: %s\n", mqtt_topic_telemetry);
+      Serial.printf("[MQTT] Berhasil publish ke topik: %s\n", MQTT_TOPIC_TELEMETRY);
       Serial.println("[MQTT] Payload: " + payload);
     } else {
       Serial.println("[MQTT] Gagal publish data ke broker!");

@@ -1,27 +1,42 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+ <x-slot name="title">Konfirmasi Kata Sandi</x-slot>
+ <x-slot name="heroTitle">Area aman untuk melindungi akun Anda.</x-slot>
+ <x-slot name="heroSubtitle">Konfirmasi kata sandi diperlukan sebelum melanjutkan tindakan sensitif pada sistem AquaSmart.</x-slot>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
-        @csrf
+ <h1 class="lg-title">Konfirmasi kata sandi</h1>
+ <p class="lg-subtitle">Ini adalah area aman aplikasi. Harap masukkan kembali kata sandi Anda sebelum melanjutkan.</p>
 
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
+ <form method="POST" action="{{ route('password.confirm') }}">
+ @csrf
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+ <div class="lg-field" style="margin-bottom: 20px;">
+ <div class="lg-label-row">
+ <label for="password" class="lg-label">Kata Sandi</label>
+ </div>
+ <div class="lg-input-box">
+ <input id="password"
+ type="password"
+ name="password"
+ required
+ autofocus
+ autocomplete="current-password"
+ placeholder="••••••••"
+ class="lg-input lg-input--pw">
+ <button type="button"
+ onclick="toggleAuthPassword('password', 'lgEyeConfirm')"
+ class="lg-eye-btn"
+ aria-label="Tampilkan atau sembunyikan kata sandi">
+ <i id="lgEyeConfirm" class="fa-regular fa-eye"></i>
+ </button>
+ </div>
+ @error('password')
+ <p class="lg-error">{{ $message }}</p>
+ @enderror
+ </div>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
-    </form>
+ <button type="submit" class="lg-submit">
+ <span>Konfirmasi</span>
+ <i class="fa-solid fa-arrow-right text-xs"></i>
+ </button>
+ </form>
 </x-guest-layout>

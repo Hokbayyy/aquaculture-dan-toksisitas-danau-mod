@@ -13,14 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-
-        //
-    })
-    ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
-        
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);
@@ -31,12 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*')) {
                 return response()->json([
                     'message' => 'Server Error',
-                    'error' => app()->environment('local') ? $e->getMessage() : 'An error occurred'
+                    'error' => app()->environment('local') ? $e->getMessage() : 'An error occurred',
                 ], 500);
             }
         });
     })->create();
-
-    // ->withRouteMiddleware([
-    //     'role' => \App\Http\Middleware\RoleMiddleware::class, // tambahkan ini
-    // ])  ->create();

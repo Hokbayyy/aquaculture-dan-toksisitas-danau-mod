@@ -2,17 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\Device;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class DeviceApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function user_can_list_their_devices()
     {
         $user = User::factory()->create();
@@ -26,7 +27,7 @@ class DeviceApiTest extends TestCase
                  ->assertJsonStructure(['devices']);
     }
 
-    /** @test */
+    #[Test]
     public function user_can_create_device()
     {
         $user = User::factory()->create();
@@ -53,7 +54,7 @@ class DeviceApiTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function user_can_view_specific_device_and_its_readings()
     {
         $user = User::factory()->create();
@@ -70,7 +71,7 @@ class DeviceApiTest extends TestCase
                  ]);
     }
 
-    /** @test */
+    #[Test]
     public function user_can_update_their_device()
     {
         $user = User::factory()->create();
@@ -96,7 +97,7 @@ class DeviceApiTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function user_can_delete_their_device()
     {
         $user = User::factory()->create();

@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Device;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
-use App\Http\Requests\StoreDeviceRequest;
-use App\Models\SensorReading;
 use App\Models\DeviceCalibration;
+use App\Models\SensorReading;
 use App\Services\SensorCalibrationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class DeviceController extends Controller
 {
@@ -41,7 +38,7 @@ class DeviceController extends Controller
             'location' => 'nullable|string|max:255',
         ]);
 
-        $deviceCode = 'DEV-' . strtoupper(\Illuminate\Support\Str::random(8));
+        $deviceCode = 'DEV-' . Str::upper(Str::random(8));
 
         $device = Device::create([
             'device_code' => $deviceCode,
@@ -104,12 +101,6 @@ public function show($deviceId, Request $request)
                 ];
             })
     );
-
-    $latestLama = \App\Models\SensorReading::where('device_id', $device->id)
-        ->latest('reading_time')
-        ->first();
-
-    $latest = $latestLama ? (object) $latestLama->toArray() : null;
 
     $thresholds = [
         'ph' => ['min' => 6.5, 'max' => 8.5],
@@ -251,36 +242,6 @@ public function storeCalibration(Request $request, Device $device)
 
         return redirect()->route($targetRoute)
             ->with('success', "Perangkat {$deviceName} ({$deviceCode}) berhasil dihapus dari sistem.");
-    }
-
-    public function latestReadings(Device $device)
-    {
-        if ($device->user_id !== Auth::id()) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
-        $readings = SensorReading::where('device_id', $device->id)
-            ->select('reading_time', 'env_temperature', 'water_temperature', 'ph', 'dissolved_oxygen', 'turbidity_ntu', 'ec_s_m', 'tds_ppm', 'tds_ec_mod', 'orp_mv', 'risk_level')
-            ->orderBy('reading_time', 'desc')
-            ->limit(10)
-            ->get()
-            ->map(function ($reading) {
-                return [
-                    'time' => $reading->reading_time->format('d-m-Y H:i:s'),
-                    'env_temperature' => $reading->env_temperature,
-                    'water_temperature' => $reading->water_temperature,
-                    'ph' => $reading->ph,
-                    'do' => $reading->dissolved_oxygen,
-                    'turbidity_ntu' => $reading->turbidity_ntu,
-                    'ec_s_m' => $reading->ec_s_m,
-                    'tds_ppm' => $reading->tds_ppm,
-                    'tds_ec_mod' => $reading->tds_ec_mod,
-                    'orp_mv' => $reading->orp_mv,
-                    'risk' => $reading->risk_level
-                ];
-            });
-
-        return response()->json($readings);
     }
 
     /**

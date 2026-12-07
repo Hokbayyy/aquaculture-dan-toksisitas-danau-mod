@@ -6,17 +6,16 @@
 
 ## Features
 
-- **Real-time sensor monitoring** — pH, Temperature, DO, Turbidity, EC, TDS, TDS EC Mod, ORP
-- **Risk assessment** — automatic classification (Optimal / Warning / Critical) per reading
-- **Multi-device management** — register and manage multiple monitoring stations per user
-- **Fish feeding tracker** — log feeding data and visualize fish growth over time
-- **Trend charts** — historical water quality visualization per device
-- **Bilingual UI** — full English and Bahasa Indonesia support (212 translation keys)
-- **Role-based access** — Admin and User roles with separate dashboards
-- **REST API** — Sanctum-authenticated endpoints for IoT device integration
-- **MQTT integration** — receive sensor data from hardware buoys via MQTT broker
-- **Real-time push** — Laravel Reverb WebSockets for live dashboard updates
-- **Product marketplace** — cart and product listing for aquaculture supplies
+- **Real-time sensor monitoring** — pH, Water Temperature, DO, Turbidity, EC, TDS, TDS EC Mod, ORP
+- **Water Quality Index (WQI) & Toxicity Scoring** — automatic weighted WQI, toxicity assessment, and actionable insights per reading
+- **Sensor calibration management** — per-device slope/offset calibration profiles with raw trace preservation
+- **Multi-device management** — register and manage multiple monitoring buoy stations per user
+- **Trend charts & reports** — historical visualization plus CSV, Excel, and printable PDF reports
+- **Bilingual landing & UI** — English and Bahasa Indonesia support
+- **Role-based access** — Admin workspace and User monitoring dashboard
+- **REST API** — Sanctum-authenticated endpoints for IoT & client integration
+- **MQTT integration** — receive sensor data from hardware buoys (`firmware/heltec_master/`) via MQTT broker
+- **Real-time push** — Laravel Reverb WebSockets for live dashboard updates and alerts
 
 ---
 
@@ -50,7 +49,7 @@
 ```bash
 # 1. Clone the repository
 git clone <repo-url>
-cd aquaculture-dan-toksisitas-danau-mod
+cd toksisitas-danau
 
 # 2. Install PHP dependencies
 composer install
@@ -88,23 +87,29 @@ Key variables to configure in `.env`:
 
 ```env
 APP_NAME="AquaSmart Monitor"
-APP_LOCALE=en                  # Default locale: en or id
-APP_URL=http://localhost:8000
+APP_LOCALE=id                  # Default locale: id or en
+APP_URL=https://dev-aquaculture.stas-rg.com
 
 DB_CONNECTION=mysql
 DB_DATABASE=aquaculture
 
 # MQTT broker
-MQTT_HOST=localhost
+MQTT_HOST=broker.example.com
 MQTT_PORT=1883
+MQTT_USE_TLS=false
+MQTT_USERNAME=
+MQTT_PASSWORD=
 
 # Reverb WebSockets
 REVERB_APP_ID=
 REVERB_APP_KEY=
 REVERB_APP_SECRET=
+REVERB_HOST=dev-aquaculture.stas-rg.com
+REVERB_PORT=443
+REVERB_SCHEME=https
 
 # Storage (profile photos)
-FILESYSTEM_DISK=local
+FILESYSTEM_DISK=public
 ```
 
 ---
@@ -113,48 +118,49 @@ FILESYSTEM_DISK=local
 
 ```
 ├── app/
+│   ├── Console/Commands/          # MQTT subscriber & test publisher commands
+│   ├── Events/                    # Reverb WebSocket broadcast events
 │   ├── Http/
-│   │   ├── Controllers/           # Web controllers
+│   │   ├── Controllers/           # Web controllers (Device, Report, User, Profile, Auth)
 │   │   │   └── Api/               # REST API controllers
-│   │   └── Middleware/
-│   │       └── SetLocale.php      # Applies session locale on every request
+│   │   └── Middleware/            # RoleMiddleware, SetLocale
 │   ├── Models/
 │   │   ├── User.php
 │   │   ├── Device.php
+│   │   ├── DeviceCalibration.php
 │   │   ├── SensorReading.php
-│   │   ├── WaterQualityReading.php
-│   │   ├── FishFeeding.php
-│   │   ├── Product.php
-│   │   └── Cart.php
-│   └── Policies/                  # Authorization policies
+│   │   └── WaterQualityReading.php
+│   ├── Policies/                  # Authorization policies
+│   └── Services/                  # WaterQualityCalculator, ActionableInsightsEngine, TelemetryIngestionService, SensorCalibrationService
+├── docs/                          # Architecture, MQTT, and API documentation
+├── firmware/
+│   └── heltec_master/             # ESP32 / Heltec LoRa 32 V3 Arduino firmware
+├── public/
+│   └── assets/                    # Images, 3D buoy model, landing CSS, auth video
 ├── resources/
 │   ├── views/                     # Blade templates
-│   │   ├── admin/                 # Admin dashboard & user management
-│   │   ├── devices/               # Device index, create, show
-│   │   ├── fish-feedings/         # Fish feeding tracker
+│   │   ├── admin/                 # Admin workspace & user management
+│   │   ├── auth/                  # Authentication views
+│   │   ├── devices/               # Device index, edit, detail & calibration
 │   │   ├── profile/               # Profile settings
-│   │   ├── user/                  # User dashboard
-│   │   ├── layouts/               # App, admin, guest, sidebar layouts
+│   │   ├── user/                  # User dashboard, guide, and reports
+│   │   ├── layouts/               # App, guest, sidebar, topbar layouts
 │   │   └── components/            # Reusable Blade components
 │   ├── lang/
-│   │   ├── en/
-│   │   │   ├── navigation.php     # Navbar & account menu strings
-│   │   │   ├── ui.php             # All page-level UI labels (212 keys)
-│   │   │   └── messages.php       # Flash messages & status strings
-│   │   └── id/
-│   │       ├── navigation.php
-│   │       ├── ui.php
-│   │       └── messages.php
-│   ├── js/                        # app.js, bootstrap.js, Echo setup
+│   │   ├── en/                    # landing.php, ui.php
+│   │   └── id/                    # landing.php, ui.php
+│   ├── js/                        # app.js, bootstrap.js, echo.js, motion.js
 │   └── css/                       # app.css (Tailwind)
 ├── routes/
 │   ├── web.php                    # Web routes
 │   ├── api.php                    # REST API routes
+│   ├── channels.php               # Broadcast channels
 │   └── auth.php                   # Breeze auth routes
 ├── database/
+│   ├── factories/
 │   ├── migrations/
 │   └── seeders/
-└── tests/                         # Pest test suites
+└── tests/                         # Pest & PHPUnit test suites
 ```
 
 ---
@@ -181,14 +187,9 @@ DELETE /api/devices/{id}                       # Delete device
 ### Sensor Data
 ```
 GET    /api/sensor-data                        # List sensor readings
+GET    /api/sensor-data/latest                 # Latest reading across devices
 POST   /api/sensor-data                        # Store reading (IoT device)
 GET    /api/sensor-data/device/{deviceCode}    # Readings by device code
-```
-
-### Fish Feeding
-```
-GET    /api/fish-feedings                      # List feeding logs
-POST   /api/fish-feedings                      # Log a feeding
 ```
 
 **Sensor data payload example:**
@@ -221,9 +222,8 @@ The selected locale is stored in the user session and applied on every request b
 
 | File | Purpose |
 |------|---------|
-| `navigation.php` | Navbar, dropdowns, account menu (31 keys) |
-| `ui.php` | All page-level UI labels (212 keys) |
-| `messages.php` | Flash messages and status strings |
+| `landing.php` | Landing page copy, navigation, and metadata |
+| `ui.php` | Dashboard, reports, WQI, and actionable insight strings |
 
 ---
 
@@ -246,8 +246,8 @@ The selected locale is stored in the user session and applied on every request b
 
 | Role | Access |
 |------|--------|
-| `admin` | Admin dashboard, user management, all devices |
-| `user` | Personal dashboard, own devices, fish feeding, marketplace |
+| `admin` | Admin workspace, user management, global device overview |
+| `user` | Personal dashboard, own devices, calibration, reports, and guide |
 
 ---
 

@@ -1,39 +1,93 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+ <x-slot name="title">Atur Ulang Kata Sandi</x-slot>
+ <x-slot name="heroTitle">Amankan kembali akun pemantauan Anda.</x-slot>
+ <x-slot name="heroSubtitle">Buat kata sandi baru yang kuat untuk menjaga keamanan data sensor dan perangkat Anda.</x-slot>
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+ <h1 class="lg-title">Atur ulang sandi</h1>
+ <p class="lg-subtitle">Masukkan email dan kata sandi baru untuk memperbarui akses akun Anda.</p>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+ <form method="POST" action="{{ route('password.store') }}">
+ @csrf
+ <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+ {{-- Email --}}
+ <div class="lg-field">
+ <div class="lg-label-row">
+ <label for="email" class="lg-label">Alamat Email</label>
+ </div>
+ <div class="lg-input-box">
+ <input id="email"
+ type="email"
+ name="email"
+ value="{{ old('email', $request->email) }}"
+ required
+ autofocus
+ autocomplete="username"
+ placeholder="nama@email.com"
+ class="lg-input">
+ </div>
+ @error('email')
+ <p class="lg-error">{{ $message }}</p>
+ @enderror
+ </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+ {{-- Kata Sandi Baru --}}
+ <div class="lg-field">
+ <div class="lg-label-row">
+ <label for="password" class="lg-label">Kata Sandi Baru</label>
+ </div>
+ <div class="lg-input-box">
+ <input id="password"
+ type="password"
+ name="password"
+ required
+ autocomplete="new-password"
+ placeholder="Minimal 8 karakter"
+ class="lg-input lg-input--pw">
+ <button type="button"
+ onclick="toggleAuthPassword('password', 'lgEyeReset1')"
+ class="lg-eye-btn"
+ aria-label="Tampilkan atau sembunyikan kata sandi">
+ <i id="lgEyeReset1" class="fa-regular fa-eye"></i>
+ </button>
+ </div>
+ @error('password')
+ <p class="lg-error">{{ $message }}</p>
+ @enderror
+ </div>
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
+ {{-- Konfirmasi Kata Sandi --}}
+ <div class="lg-field" style="margin-bottom: 20px;">
+ <div class="lg-label-row">
+ <label for="password_confirmation" class="lg-label">Konfirmasi Kata Sandi</label>
+ </div>
+ <div class="lg-input-box">
+ <input id="password_confirmation"
+ type="password"
+ name="password_confirmation"
+ required
+ autocomplete="new-password"
+ placeholder="Ulangi kata sandi baru"
+ class="lg-input lg-input--pw">
+ <button type="button"
+ onclick="toggleAuthPassword('password_confirmation', 'lgEyeReset2')"
+ class="lg-eye-btn"
+ aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi">
+ <i id="lgEyeReset2" class="fa-regular fa-eye"></i>
+ </button>
+ </div>
+ @error('password_confirmation')
+ <p class="lg-error">{{ $message }}</p>
+ @enderror
+ </div>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+ <button type="submit" class="lg-submit">
+ <span>Simpan Kata Sandi Baru</span>
+ <i class="fa-solid fa-check text-xs"></i>
+ </button>
+ </form>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
+ <p class="lg-footer-note">
+ <a href="{{ route('login') }}">← Kembali ke halaman Masuk</a>
+ </p>
 </x-guest-layout>

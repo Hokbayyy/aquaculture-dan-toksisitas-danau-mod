@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin/dashboard', fn () => redirect()->route('users.index'))->name('admin.dashboard');
+    Route::get('/admin/dashboard', [UserController::class, 'dashboard'])->name('admin.dashboard');
     Route::resource('users', UserController::class)->except(['show']);
 });
 
