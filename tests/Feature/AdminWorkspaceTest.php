@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Device;
 use App\Models\SensorReading;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminWorkspaceTest extends TestCase
@@ -70,5 +72,20 @@ class AdminWorkspaceTest extends TestCase
         $this->actingAs($member)
             ->get(route('users.index'))
             ->assertForbidden();
+    }
+
+    public function test_database_seeder_seeds_only_default_admin_user(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(1, User::count());
+        $this->assertSame(0, Device::count());
+        $this->assertSame(0, SensorReading::count());
+
+        $admin = User::where('email', 'admin@stasrg.com')->first();
+        $this->assertNotNull($admin);
+        $this->assertSame('admin', $admin->role);
+        $this->assertNotNull($admin->email_verified_at);
+        $this->assertTrue(Hash::check('P@ssword123', $admin->password));
     }
 }
