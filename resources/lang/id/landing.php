@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'seo_title' => 'AquaSmart — Pantau Kualitas Air Kolam & Danau Secara Real-Time | CoE STAS-RG',
+    'seo_title' => 'AquaSmart - Pantau Kualitas Air Kolam & Danau Secara Real-Time | CoE STAS-RG',
     'seo_desc' => 'Pantau suhu, pH, oksigen terlarut (DO), kekeruhan, EC, TDS, dan ORP secara otomatis dari HP atau laptop. Dapatkan peringatan dini sebelum kondisi air membahayakan ikan.',
 
     // Nav
@@ -57,7 +57,7 @@ return [
     'footer_nav' => 'Navigasi',
     'footer_contact' => 'Info Kontak',
     'footer_location' => 'Lokasi Kampus',
-    'copyright' => 'Hak Cipta &copy; 2026 AquaSmart Monitor — CoE STAS-RG Universitas Telkom.',
+    'copyright' => 'Hak Cipta &copy; 2026 AquaSmart Monitor - CoE STAS-RG Universitas Telkom.',
     'telemetry_badge' => 'Telemetri IoT &bull; Pemantauan Air Real-Time',
 
     // Lang

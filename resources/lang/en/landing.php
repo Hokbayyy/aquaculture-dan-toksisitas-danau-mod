@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'seo_title' => 'AquaSmart — Real-Time Pond & Lake Water Quality Monitor | CoE STAS-RG',
+    'seo_title' => 'AquaSmart - Real-Time Pond & Lake Water Quality Monitor | CoE STAS-RG',
     'seo_desc' => 'Monitor temperature, pH, dissolved oxygen (DO), turbidity, EC, TDS, and ORP automatically from phone or laptop with early risk alerts.',
 
     // Nav
@@ -57,7 +57,7 @@ return [
     'footer_nav' => 'Navigation',
     'footer_contact' => 'Contact Info',
     'footer_location' => 'Campus Location',
-    'copyright' => 'Copyright &copy; 2026 AquaSmart Monitor — CoE STAS-RG Telkom University.',
+    'copyright' => 'Copyright &copy; 2026 AquaSmart Monitor - CoE STAS-RG Telkom University.',
     'telemetry_badge' => 'IoT Telemetry &bull; Real-Time Water Monitoring',
 
     // Lang

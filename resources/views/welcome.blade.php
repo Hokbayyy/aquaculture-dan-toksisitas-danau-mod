@@ -20,7 +20,7 @@
  <!-- Open Graph / Facebook -->
  <meta property="og:type" content="website">
  <meta property="og:url" content="{{ url()->current() }}">
- <meta property="og:title" content="AquaSmart Monitor — Real-Time IoT Water Quality Intelligence">
+ <meta property="og:title" content="AquaSmart Monitor - Real-Time IoT Water Quality Intelligence">
  <meta property="og:description" content="{{ __('landing.seo_desc') }}">
  <meta property="og:image" content="{{ asset('assets/images/logo.png') }}">
  <meta property="og:site_name" content="AquaSmart Monitor">
@@ -28,7 +28,7 @@
  <!-- Twitter Card -->
  <meta name="twitter:card" content="summary_large_image">
  <meta name="twitter:url" content="{{ url()->current() }}">
- <meta name="twitter:title" content="AquaSmart Monitor — Real-Time IoT Water Quality Intelligence">
+ <meta name="twitter:title" content="AquaSmart Monitor - Real-Time IoT Water Quality Intelligence">
  <meta name="twitter:description" content="{{ __('landing.seo_desc') }}">
  <meta name="twitter:image" content="{{ asset('assets/images/logo.png') }}">
 
@@ -236,15 +236,15 @@
      <div class="live-card__metrics">
       <div class="metric">
        <span class="metric__label">pH</span>
-       <span class="metric__val" id="livePh">{{ $latestReading && $latestReading->ph !== null ? number_format($latestReading->ph, 2) : '—' }}</span>
+       <span class="metric__val" id="livePh">{{ $latestReading && $latestReading->ph !== null ? number_format($latestReading->ph, 2) : '-' }}</span>
       </div>
       <div class="metric">
        <span class="metric__label">Suhu</span>
-       <span class="metric__val" id="liveTemp">{{ $latestReading && $latestReading->water_temperature !== null ? number_format($latestReading->water_temperature, 1) . '°C' : '—' }}</span>
+       <span class="metric__val" id="liveTemp">{{ $latestReading && $latestReading->water_temperature !== null ? number_format($latestReading->water_temperature, 1) . '°C' : '-' }}</span>
       </div>
       <div class="metric">
        <span class="metric__label">DO</span>
-       <span class="metric__val" id="liveDo">{{ $latestReading && $latestReading->dissolved_oxygen !== null ? number_format($latestReading->dissolved_oxygen, 1) : '—' }}</span>
+       <span class="metric__val" id="liveDo">{{ $latestReading && $latestReading->dissolved_oxygen !== null ? number_format($latestReading->dissolved_oxygen, 1) : '-' }}</span>
       </div>
      </div>
      <div class="live-card__time" id="liveTime">
@@ -522,7 +522,7 @@
    {{-- Bottom Bar --}}
    <div class="footer__bottom">
     <div class="footer__copy">
-     &copy; {{ date('Y') }} AquaSmart Monitor &mdash; CoE STAS-RG. All rights reserved.
+     &copy; {{ date('Y') }} AquaSmart Monitor - CoE STAS-RG. All rights reserved.
     </div>
     <div class="footer__legal">
      <a href="#contact">Syarat &amp; Ketentuan</a>
@@ -575,7 +575,7 @@
  (function() {
  const url = "{{ url('/api/sensor-data/latest') }}";
  const fmt = (v, dec, suffix = '') =>
- (v === null || v === undefined || v === '') ? '—' : Number(v).toFixed(dec) + suffix;
+ (v === null || v === undefined || v === '') ? '-' : Number(v).toFixed(dec) + suffix;
  const setText = (id, val) => {
  const el = document.getElementById(id);
  if (el) el.textContent = val;

@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">Dasbor — AquaSmart Monitor</x-slot>
+    <x-slot name="title">Dasbor - AquaSmart Monitor</x-slot>
 
     @php
         $timestampOf = fn ($reading) => $reading?->reading_time ?? $reading?->created_at;
@@ -184,7 +184,6 @@
                             <h2>Kualitas Air Utama</h2>
                             <p>{{ $primaryCard ? $primaryCard['device']->name : 'Belum ada stasiun aktif' }}</p>
                         </div>
-                        <span class="gd-unit">WQI</span>
                     </header>
 
                     <div class="gd-balance-number">
@@ -667,7 +666,7 @@
                     const alert = detail.criticalAlerts[0];
                     emergencyBanner.classList.remove('hidden');
                     if (emergencyTitle) emergencyTitle.textContent = `Kondisi Kritis: ${alert.deviceName} (${alert.deviceCode})`;
-                    if (emergencyDesc) emergencyDesc.textContent = `Lokasi: ${alert.location || '-'} — Parameter bermasalah: ${alert.issues.join(', ')}. Segera lakukan pengecekan.`;
+                    if (emergencyDesc) emergencyDesc.textContent = `Lokasi: ${alert.location || '-'} - Parameter bermasalah: ${alert.issues.join(', ')}. Segera lakukan pengecekan.`;
                     if (emergencyLink && alert.deviceId) emergencyLink.href = `/user/devices/${alert.deviceId}`;
                 } else {
                     emergencyBanner.classList.add('hidden');

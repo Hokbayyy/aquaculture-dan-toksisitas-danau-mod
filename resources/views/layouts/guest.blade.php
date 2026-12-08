@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($title) ? $title . ' — AquaSmart Monitor | CoE STAS-RG' : 'AquaSmart Monitor — Portal Akun | CoE STAS-RG' }}</title>
+    <title>{{ isset($title) ? $title . ' - AquaSmart Monitor | CoE STAS-RG' : 'AquaSmart Monitor - Portal Akun | CoE STAS-RG' }}</title>
 
     <meta name="description" content="{{ $metaDescription ?? 'Portal autentikasi AquaSmart Monitor by CoE STAS-RG. Pantau kualitas air secara real-time.' }}">
     <meta name="robots" content="index, follow">

@@ -1,5 +1,5 @@
-﻿<x-app-layout>
- <x-slot name="title">{{ __('ui.profile') }} — Pengaturan Profil & Keamanan Akun</x-slot>
+<x-app-layout>
+ <x-slot name="title">{{ __('ui.profile') }} - Pengaturan Profil & Keamanan Akun</x-slot>
  @php
  $profileInitials = collect(explode(' ', trim($user->name ?? 'Akun')))
  ->filter()
@@ -576,30 +576,17 @@
  <section class="aq-profile-shell">
  <div class="aq-profile-intro">
  <div class="aq-profile-intro-copy">
- <span class="aq-profile-kicker">Pengaturan Profil</span>
  <h1>{{ __('ui.profile_title') }}</h1>
  <p>
  {{ __('ui.profile_intro') }}
  </p>
- </div>
-
- <div class="aq-profile-chipbar">
- <div class="aq-profile-chip">
- <strong>{{ $profileDeviceCount }}</strong>
- <span>{{ __('ui.devices_connected_label') }}</span>
- </div>
- <div class="aq-profile-chip">
- <strong>{{ $profileLocaleLabel }}</strong>
- <span>{{ __('ui.active_language_label') }}</span>
- </div>
  </div>
  </div>
 
  <div class="aq-profile-grid">
  <aside class="aq-profile-summary">
  <div class="aq-profile-summary-inner">
- <div class="aq-profile-summary-top">
- <span class="aq-profile-summary-tag">{{ $profileRoleLabel }}</span>
+ <div class="aq-profile-summary-top" style="justify-content: flex-end;">
  <a href="{{ $profileHomeRoute }}" class="aq-profile-summary-action" aria-label="{{ __('ui.back_to_dashboard') }}">
  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.25 7.5 12 3.75l3.75 3.75M12 4.5v15.75" transform="rotate(-90 12 12)" />
@@ -621,27 +608,14 @@
  <span>{{ $profilePhoneLabel }}</span>
  </div>
 
- <div class="aq-profile-summary-pills">
- <span class="aq-profile-summary-pill">{{ $profileRoleLabel }}</span>
- <span class="aq-profile-summary-pill">{{ $profileLocaleLabel }}</span>
- </div>
-
  <div class="aq-profile-summary-stats">
  <div class="aq-profile-stat">
  <span>{{ __('ui.device') }}</span>
  <strong>{{ __('ui.active_ponds', ['count' => $profileDeviceCount]) }}</strong>
  </div>
  <div class="aq-profile-stat">
- <span>{{ __('ui.contact') }}</span>
- <strong>{{ filled($user->phone ?? null) ? __('ui.saved') : __('ui.incomplete') }}</strong>
- </div>
- <div class="aq-profile-stat">
- <span>Login</span>
- <strong>{{ __('ui.account_protected') }}</strong>
- </div>
- <div class="aq-profile-stat">
- <span>Panel</span>
- <strong>{{ __('ui.ready_to_use') }}</strong>
+ <span>Peran</span>
+ <strong>{{ $profileRoleLabel }}</strong>
  </div>
  </div>
  </div>

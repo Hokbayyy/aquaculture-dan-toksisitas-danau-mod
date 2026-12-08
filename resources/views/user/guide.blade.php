@@ -1,4 +1,4 @@
-﻿<x-app-layout>
+<x-app-layout>
  <x-slot name="title">Panduan Penggunaan</x-slot>
 
  @php
@@ -84,17 +84,13 @@
  return text.toLowerCase().includes(this.search.toLowerCase().trim());
  }
  }">
- <div class="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
+ <div class="max-w-[1280px] w-full min-w-0 mx-auto px-4 sm:px-6 space-y-6">
 
  {{-- Header & Pencarian Cepat (Gaya Referensi CoE STAS-RG) --}}
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 sm:p-6 ">
  <div class="flex flex-wrap items-center justify-between gap-4">
  <div>
- <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
- <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
- <span>SOP & Dokumentasi</span>
- </span>
- <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] leading-tight mt-2.5 mb-0">
+ <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] leading-tight m-0">
  Panduan Penggunaan
  </h1>
  <p class="text-xs sm:text-sm text-[#6B7280] mt-1 mb-0">
@@ -196,7 +192,10 @@
 
  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
  <div class="p-4 rounded-xl bg-[#ECFDF5]/60 border border-[#BBF7D0]">
- <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#1B6B2F] text-white text-[11px] font-bold mb-2">Optimal</span>
+ <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803D] mb-1.5">
+ <span class="w-2 h-2 rounded-full bg-[#1B6B2F]"></span>
+ <span>Optimal</span>
+ </div>
  <h3 class="text-sm font-bold text-[#111827] mb-1">Risiko &lt; 35%</h3>
  <p class="text-xs text-[#374151] leading-relaxed mb-0">
  Seluruh parameter air berada dalam rentang aman. Lanjutkan jadwal pakan dan aerasi normal.
@@ -204,7 +203,10 @@
  </div>
 
  <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
- <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold mb-2">Perlu Perhatian</span>
+ <div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 mb-1.5">
+ <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+ <span>Perlu Perhatian</span>
+ </div>
  <h3 class="text-sm font-bold text-[#111827] mb-1">Risiko 35% – 69%</h3>
  <p class="text-xs text-[#374151] leading-relaxed mb-0">
  Sebagian parameter mendekati batas aman. Tambah aerasi malam hari, kurangi pakan 25%, dan cek sensor.
@@ -212,7 +214,10 @@
  </div>
 
  <div class="p-4 rounded-xl bg-red-50/70 border border-red-200">
- <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold mb-2">Kritis / Bahaya</span>
+ <div class="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 mb-1.5">
+ <span class="w-2 h-2 rounded-full bg-red-600"></span>
+ <span>Kritis / Bahaya</span>
+ </div>
  <h3 class="text-sm font-bold text-[#111827] mb-1">Risiko &ge; 70%</h3>
  <p class="text-xs text-[#374151] leading-relaxed mb-0">
  Kondisi air berbahaya. Nyalakan seluruh aerator darurat, hentikan pakan sementara, dan ganti air 20–30%.
@@ -239,7 +244,7 @@
  class="p-4 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] space-y-2.5">
  <div class="flex flex-wrap items-center justify-between gap-2">
  <h3 class="text-sm font-bold text-[#111827] m-0">{{ $p['name'] }}</h3>
- <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0]">
+ <span class="text-xs font-semibold text-[#15803D]">
  Ideal: {{ $p['ideal'] }}
  </span>
  </div>

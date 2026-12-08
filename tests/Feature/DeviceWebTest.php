@@ -169,4 +169,37 @@ class DeviceWebTest extends TestCase
             'ph' => 7.5,
         ]);
     }
+
+    public function test_lora_gateway_hardware_payload_normalizes_sentinels_and_computes_risk()
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $device = Device::factory()->create([
+            'user_id' => $user->id,
+            'device_code' => 'DEV-9TQZXJVL',
+        ]);
+
+        $service = app(TelemetryIngestionService::class);
+        $result = $service->ingest([
+            'device_code' => 'DEV-9TQZXJVL',
+            'env_temperature' => 0.00,
+            'water_temperature' => 27.50,
+            'ph' => 7.20,
+            'dissolved_oxygen' => 2.10, // Kritis rendah agar risk_level > 0 otomatis
+            'turbidity_ntu' => null,
+            'ec_s_m' => -999.00, // Sentinel error sensor
+            'tds_ppm' => 180.00,
+            'tds_ec_mod' => 176.00,
+            'orp_mv' => 290.00,
+            'risk_level' => 0.00, // Hardcoded default firmware LoRa Gateway
+        ], 'mqtt');
+
+        $this->assertEquals('success', $result['status']);
+        $this->assertNull($result['reading']->ec_s_m);
+        $this->assertNull($result['reading']->turbidity_ntu);
+        $this->assertGreaterThan(0.0, (float) $result['reading']->risk_level);
+        $this->assertDatabaseHas('sensor_readings', [
+            'device_id' => $device->id,
+            'tds_ec_mod' => 176.0,
+        ]);
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\TelemetryIngestionService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use PhpMqtt\Client\ConnectionSettings;
 use PhpMqtt\Client\Exceptions\MqttClientException;
@@ -19,7 +20,8 @@ class MqttSubscribeCommand extends Command
     protected $signature = 'mqtt:subscribe 
                             {--host= : Host broker MQTT (default: config/mqtt.php)}
                             {--port= : Port broker MQTT (default: 1883)}
-                            {--topic=* : Topik tambahan untuk di-subscribe}';
+                            {--topic=* : Topik tambahan untuk di-subscribe}
+                            {--once : Berhenti jika koneksi gagal tanpa retry loop}';
 
     /**
      * The console command description.
@@ -41,84 +43,139 @@ class MqttSubscribeCommand extends Command
     {
         $host = $this->option('host') ?: config('mqtt.host', '127.0.0.1');
         $port = (int) ($this->option('port') ?: config('mqtt.port', 1883));
-        $clientId = config('mqtt.client_id', 'aquasmart-sub-' . uniqid());
+        $baseClientId = config('mqtt.client_id', 'aquasmart-server');
+        $clientId = $baseClientId . '-sub-' . substr(md5((gethostname() ?: 'node') . ':' . getmypid()), 0, 6);
         $username = config('mqtt.username');
         $password = config('mqtt.password');
         $keepAlive = (int) config('mqtt.keep_alive', 60);
+        $useTls = (bool) config('mqtt.use_tls', false);
+        $runOnce = (bool) $this->option('once');
+        $shouldStop = false;
 
         // Kumpulkan topik yang akan di-subscribe
         $customTopics = $this->option('topic');
         $topics = !empty($customTopics) ? $customTopics : [
             config('mqtt.topics.telemetry', 'toksisitas/sensor-data'),
             config('mqtt.topics.device_wildcard', 'toksisitas/devices/+/telemetry'),
+            config('mqtt.topics.device_status_wildcard', 'toksisitas/devices/+/status'),
             config('mqtt.topics.legacy_telemetry', 'aquasmart/sensor-data'),
         ];
         $topics = array_unique(array_filter($topics));
 
         $this->displayBanner($host, $port, $clientId, $topics);
 
-        try {
-            $mqtt = new MqttClient($host, $port, $clientId);
+        $settings = (new ConnectionSettings)
+            ->setKeepAliveInterval($keepAlive)
+            ->setConnectTimeout(config('mqtt.timeout', 10))
+            ->setReconnectAutomatically(true)
+            ->setMaxReconnectAttempts(50)
+            ->setDelayBetweenReconnectAttempts(3000);
 
-            $settings = (new ConnectionSettings)
-                ->setKeepAliveInterval($keepAlive)
-                ->setConnectTimeout(config('mqtt.timeout', 10))
-                ->setReconnectAutomatically(true)
-                ->setMaxReconnectAttempts(100)
-                ->setDelayBetweenReconnectAttempts(3000);
+        if (!empty($username) && trim($username) !== '') {
+            $settings->setUsername(trim($username));
+        }
+        if (!empty($password) && trim($password) !== '') {
+            $settings->setPassword(trim($password));
+        }
 
-            if (!empty($username) && trim($username) !== '') {
-                $settings->setUsername(trim($username));
+        if ($useTls) {
+            $settings->setUseTls(true);
+            $settings->setTlsVerifyPeer((bool) config('mqtt.tls_verify_peer', true));
+            $settings->setTlsVerifyPeerName((bool) config('mqtt.tls_verify_peer_name', true));
+            $caFile = config('mqtt.tls_ca_file');
+            if (!empty($caFile)) {
+                $settings->setTlsCertificateAuthorityFile($caFile);
             }
-            if (!empty($password) && trim($password) !== '') {
-                $settings->setPassword(trim($password));
+        }
+
+        $scheme = $useTls ? 'tls' : 'tcp';
+
+        while (!$shouldStop) {
+            $mqtt = null;
+
+            try {
+                $mqtt = new MqttClient($host, $port, $clientId);
+
+                if (function_exists('pcntl_async_signals') && function_exists('pcntl_signal')) {
+                    pcntl_async_signals(true);
+                    pcntl_signal(SIGINT, function () use (&$shouldStop, $mqtt) {
+                        $shouldStop = true;
+                        $mqtt?->interrupt();
+                    });
+                    pcntl_signal(SIGTERM, function () use (&$shouldStop, $mqtt) {
+                        $shouldStop = true;
+                        $mqtt?->interrupt();
+                    });
+                }
+
+                $this->info("[*] Menghubungkan ke MQTT Broker {$scheme}://{$host}:{$port}...");
+                $mqtt->connect($settings, false);
+                $this->info("[✓] Berhasil terhubung ke MQTT Broker!");
+
+                foreach ($topics as $topic) {
+                    $this->line("    └─ Subscribed: <fg=cyan>{$topic}</>");
+                    $mqtt->subscribe($topic, function (string $topic, string $message) {
+                        $this->handleIncomingMessage($topic, $message);
+                    }, 0);
+                }
+
+                $this->newLine();
+                $this->line("<fg=green;options=bold>[READY]</> Menunggu data telemetri dari perangkat sensor...");
+                $this->comment("Tekan Ctrl+C untuk menghentikan daemon subscriber.");
+                $this->newLine();
+
+                $mqtt->loop(true);
+
+                if ($shouldStop || $runOnce) {
+                    break;
+                }
+            } catch (MqttClientException $e) {
+                $this->newLine();
+                $this->error("[!] Error MQTT Client: " . $e->getMessage());
+                Log::warning("[MQTT:subscribe] Koneksi terputus ({$host}:{$port}): " . $e->getMessage());
+
+                if ($runOnce || $shouldStop) {
+                    $this->warn("Pastikan MQTT broker (misalnya Mosquitto / EMQX) aktif dan dapat dijangkau di {$host}:{$port}.");
+                    return Command::FAILURE;
+                }
+
+                $this->warn("[*] Mencoba menyambung ulang dalam 5 detik...");
+                sleep(5);
+            } catch (\Throwable $e) {
+                $this->newLine();
+                $this->error("[!] Fatal error: " . $e->getMessage());
+                Log::error("[MQTT:subscribe] Fatal error: " . $e->getMessage());
+                return Command::FAILURE;
+            } finally {
+                try {
+                    if ($mqtt && $mqtt->isConnected()) {
+                        $mqtt->disconnect();
+                    }
+                } catch (\Throwable $ignored) {
+                }
             }
-
-            if (config('mqtt.use_tls', false)) {
-                $settings->setUseTls(true);
-            }
-
-            $this->info("[*] Menghubungkan ke MQTT Broker tcp://{$host}:{$port}...");
-            $cleanSession = false; // Persistent session diperlukan agar reconnect otomatis dapat berjalan di php-mqtt
-            $mqtt->connect($settings, $cleanSession);
-            $this->info("[✓] Berhasil terhubung ke MQTT Broker!");
-
-            foreach ($topics as $topic) {
-                $this->line("    └─ Subscribed: <fg=cyan>{$topic}</>");
-                $mqtt->subscribe($topic, function (string $topic, string $message) {
-                    $this->handleIncomingMessage($topic, $message);
-                }, 0);
-            }
-
-            $this->newLine();
-            $this->line("<fg=green;options=bold>[READY]</> Menunggu data telemetri dari perangkat sensor...");
-            $this->comment("Tekan Ctrl+C untuk menghentikan daemon subscriber.");
-            $this->newLine();
-
-            // Loop event listener
-            $mqtt->loop(true);
-
-        } catch (MqttClientException $e) {
-            $this->newLine();
-            $this->error("[!] Error MQTT Client: " . $e->getMessage());
-            $this->warn("Pastikan MQTT broker (misalnya Mosquitto / EMQX) aktif dan dapat dijangkau di {$host}:{$port}.");
-            $this->line("Tips pengujian cepat: Ubah MQTT_HOST=broker.emqx.io di file .env jika belum menginstal Mosquitto lokal.");
-            return Command::FAILURE;
-        } catch (\Throwable $e) {
-            $this->newLine();
-            $this->error("[!] Fatal error: " . $e->getMessage());
-            return Command::FAILURE;
         }
 
         return Command::SUCCESS;
     }
 
     /**
-     * Parse and process incoming telemetry message.
+     * Parse and process incoming telemetry or gateway status message.
      */
     protected function handleIncomingMessage(string $topic, string $message): void
     {
         $timestamp = now()->format('Y-m-d H:i:s');
+
+        // Tangani topik status online/offline (LWT) dari gateway LoRa / ESP32
+        if (preg_match('#/devices/([^/]+)/status$#', $topic, $statusMatches)) {
+            $deviceCode = $statusMatches[1];
+            $status = trim($message);
+            $color = strtolower($status) === 'online' ? 'green' : 'yellow';
+            $this->line("<fg=gray>[{$timestamp}]</> <fg={$color}>STATUS GATEWAY</> {$deviceCode}: <fg={$color};options=bold>{$status}</>");
+            Log::info("[MQTT:status] Perangkat {$deviceCode} status: {$status}");
+            return;
+        }
+
         $this->line("<fg=gray>[{$timestamp}]</> <fg=yellow>DITERIMA</> dari topik <fg=cyan>{$topic}</>");
 
         $payload = json_decode($message, true);
@@ -138,8 +195,8 @@ class MqttSubscribeCommand extends Command
             $reading = $result['reading'];
             $wqi = $result['wqi'];
 
-            $wqiScore = $wqi['wqi'] ?? '—';
-            $wqiLabel = $wqi['category_label'] ?? '—';
+            $wqiScore = $wqi['wqi'] ?? '-';
+            $wqiLabel = $wqi['category_label'] ?? '-';
             $wqiTone  = $wqi['tone'] ?? 'good';
             $wqiColor = match($wqiTone) {
                 'good' => 'green',
@@ -168,7 +225,7 @@ class MqttSubscribeCommand extends Command
     {
         $this->newLine();
         $this->line("<fg=green;options=bold>====================================================================</>");
-        $this->line("<fg=green;options=bold>       AQUASMART IOT — MQTT TELEMETRY SUBSCRIBER DAEMON             </>");
+        $this->line("<fg=green;options=bold>       AQUASMART IOT - MQTT TELEMETRY SUBSCRIBER DAEMON             </>");
         $this->line("<fg=green;options=bold>====================================================================</>");
         $this->line("  Broker URL  : <fg=white;options=bold>tcp://{$host}:{$port}</>");
         $this->line("  Client ID   : <fg=gray>{$clientId}</>");

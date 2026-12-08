@@ -23,12 +23,27 @@ class TelemetryIngestionService
      */
     public function ingest(array $payload, string $source = 'mqtt'): array
     {
+        // Normalisasi nilai sentinel error hardware (mis. -999.0 dari LoRa/ESP32) menjadi null
+        $numericFields = array_merge(SensorCalibrationService::FIELDS, [
+            'env_temperature',
+            'tds_ec_mod',
+            'risk_level',
+        ]);
+        foreach ($numericFields as $field) {
+            if (array_key_exists($field, $payload) && is_numeric($payload[$field])) {
+                $num = (float) $payload[$field];
+                if (!is_finite($num) || abs($num + 999.0) < 0.01) {
+                    $payload[$field] = null;
+                }
+            }
+        }
+
         // 1. Validasi Input Data
         $validator = Validator::make($payload, [
             'device_code'       => 'required|string',
             'env_temperature'   => 'nullable|numeric',
             'water_temperature' => 'nullable|numeric',
-            'ph'                => 'nullable|numeric|between:0,14',
+            'ph'                => 'nullable|numeric',
             'dissolved_oxygen'  => 'nullable|numeric',
             'risk_level'        => 'nullable|numeric|between:0,100',
             'turbidity_ntu'     => 'nullable|numeric',
@@ -61,16 +76,25 @@ class TelemetryIngestionService
         $sensorFields = SensorCalibrationService::FIELDS;
         $sensorValues = [];
         foreach ($sensorFields as $field) {
-            if (array_key_exists($field, $payload) && $payload[$field] !== null) {
-                $sensorValues[$field] = $payload[$field];
+            if (array_key_exists($field, $payload) && $payload[$field] !== null && $payload[$field] !== '') {
+                $sensorValues[$field] = (float) $payload[$field];
             }
         }
 
         [$calibratedValues, $rawValues] = SensorCalibrationService::apply($sensorValues, $device->activeCalibration);
 
+        // Pastikan pH tetap dalam rentang fisik 0-14 jika sensor uncalibrated sedikit menyimpang
+        if (isset($calibratedValues['ph'])) {
+            $calibratedValues['ph'] = max(0.0, min(14.0, round((float) $calibratedValues['ph'], 2)));
+        }
+
         // 4. Simpan ke Database Menggunakan Transaksi
         return DB::transaction(function () use ($device, $payload, $calibratedValues, $rawValues, $source) {
             $readingTime = now();
+
+            $explicitRisk = isset($payload['risk_level']) && is_numeric($payload['risk_level']) && (float) $payload['risk_level'] > 0
+                ? (float) $payload['risk_level']
+                : null;
 
             // Simpan ke sensor_readings (tabel utama telemetri)
             $insertData = [
@@ -79,11 +103,11 @@ class TelemetryIngestionService
                 'water_temperature'     => $calibratedValues['water_temperature'] ?? 0.0,
                 'ph'                    => $calibratedValues['ph'] ?? 7.0,
                 'dissolved_oxygen'      => $calibratedValues['dissolved_oxygen'] ?? 0.0,
-                'risk_level'            => $payload['risk_level'] ?? 0.0,
+                'risk_level'            => $explicitRisk ?? 0.0,
                 'turbidity_ntu'         => $calibratedValues['turbidity_ntu'] ?? null,
                 'ec_s_m'                => $calibratedValues['ec_s_m'] ?? null,
                 'tds_ppm'               => $calibratedValues['tds_ppm'] ?? null,
-                'tds_ec_mod'            => $payload['tds_ec_mod'] ?? null,
+                'tds_ec_mod'            => isset($payload['tds_ec_mod']) && is_numeric($payload['tds_ec_mod']) ? (float) $payload['tds_ec_mod'] : null,
                 'orp_mv'                => $calibratedValues['orp_mv'] ?? null,
                 'raw_values'            => $rawValues,
                 'reading_time'          => $readingTime,
@@ -97,13 +121,20 @@ class TelemetryIngestionService
                 'turbidity_ntu'  => $calibratedValues['turbidity_ntu'] ?? null,
                 'ec_s_m'         => $calibratedValues['ec_s_m'] ?? null,
                 'tds_ppm'        => $calibratedValues['tds_ppm'] ?? null,
-                'tds_ec_mod'     => $payload['tds_ec_mod'] ?? null,
+                'tds_ec_mod'     => $insertData['tds_ec_mod'],
                 'orp_mv'         => $calibratedValues['orp_mv'] ?? null,
                 'reading_time'   => $readingTime,
             ]);
 
             // Hitung evaluasi kualitas air & WQI
             $wqiEval = WaterQualityCalculator::evaluate($reading);
+
+            // Jika hardware mengirim risk_level=0.00 (default firmware), hitung otomatis dari toxicity_score (skala 0.0 - 1.0)
+            if ($explicitRisk === null && !empty($wqiEval['has_data'])) {
+                $computedRisk = round(((float) ($wqiEval['toxicity_score'] ?? 0)) / 100, 4);
+                $reading->risk_level = $computedRisk;
+                $reading->saveQuietly();
+            }
 
             // Siarkan event real-time melalui Laravel Reverb WebSockets
             try {
@@ -114,7 +145,8 @@ class TelemetryIngestionService
 
             Log::info("[TELEMETRY:{$source}] Berhasil menyimpan data telemetri device {$device->name} ({$device->device_code})", [
                 'reading_id' => $reading->id,
-                'wqi_grade'  => $wqiEval['grade'] ?? 'N/A',
+                'wqi_grade'  => $wqiEval['category_key'] ?? 'N/A',
+                'wqi'        => $wqiEval['wqi'] ?? null,
                 'temp'       => $reading->water_temperature,
                 'ph'         => $reading->ph,
                 'do'         => $reading->dissolved_oxygen,

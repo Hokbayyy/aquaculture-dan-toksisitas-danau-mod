@@ -1,18 +1,14 @@
-﻿<x-app-layout>
- <x-slot name="title">Laporan & Ekspor Data — AquaSmart Monitor</x-slot>
+<x-app-layout>
+ <x-slot name="title">Laporan & Ekspor Data - AquaSmart Monitor</x-slot>
 
- <div class="py-7" x-data="{ range: '{{ $range }}' }">
- <div class="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
+ <div class="py-7 w-full min-w-0" x-data="{ range: '{{ $range }}' }">
+ <div class="max-w-[1280px] w-full min-w-0 mx-auto px-4 sm:px-6 space-y-6">
 
  {{-- Header Halaman & Tombol Ekspor (Gaya Referensi CoE STAS-RG) --}}
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 sm:p-6 ">
  <div class="flex flex-wrap items-center justify-between gap-4">
  <div>
- <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
- <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
- <span>Riwayat & Ekspor Telemetri</span>
- </span>
- <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] leading-tight mt-2.5 mb-0">
+ <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] leading-tight m-0">
  Laporan & Ekspor Data
  </h1>
  <p class="text-xs sm:text-sm text-[#6B7280] mt-1 mb-0">
@@ -137,10 +133,8 @@
  <i class="fa-solid fa-database text-xs"></i>
  </span>
  </div>
- <strong class="block text-2xl sm:text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">{{ number_format($summary['total_readings']) }}</strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">{{ $dates['label'] ?? 'Periode terpilih' }}</span>
- </div>
+ <strong class="block text-2xl sm:text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">{{ number_format($summary['total_readings']) }}</strong>
+ <p class="text-xs text-[#6B7280] m-0">{{ $dates['label'] ?? 'Periode terpilih' }}</p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -150,7 +144,7 @@
  <i class="fa-solid fa-droplet text-xs"></i>
  </span>
  </div>
- <div class="flex items-baseline gap-2 mt-2.5 mb-2">
+ <div class="flex items-baseline gap-2 mt-2.5 mb-1.5">
  <strong class="text-2xl sm:text-3xl font-extrabold text-[#111827]">
  {{ $summary['wqi']['has_data'] ? $summary['wqi']['wqi'] : '--' }}
  </strong>
@@ -158,11 +152,9 @@
  <span class="text-xs font-bold text-emerald-700">{{ $summary['wqi']['category_label'] }}</span>
  @endif
  </div>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-cyan-50 text-cyan-700">
+ <p class="text-xs text-[#6B7280] m-0">
  Toksisitas: {{ $summary['wqi']['has_data'] ? $summary['wqi']['toxicity_score'] : '--' }}/100
- </span>
- </div>
+ </p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -172,15 +164,13 @@
  <i class="fa-solid fa-wind text-xs"></i>
  </span>
  </div>
- <strong class="block text-2xl sm:text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">
+ <strong class="block text-2xl sm:text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">
  {{ $summary['avg_do'] !== null ? number_format($summary['avg_do'], 2) : '--' }}
  <span class="text-sm font-semibold text-[#6B7280]">mg/L</span>
  </strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700">
+ <p class="text-xs text-[#6B7280] m-0">
  Terendah: {{ $summary['min_do'] !== null ? number_format($summary['min_do'], 1) . ' mg/L' : '-' }}
- </span>
- </div>
+ </p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -190,15 +180,13 @@
  <i class="fa-solid fa-temperature-half text-xs"></i>
  </span>
  </div>
- <strong class="block text-2xl sm:text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">
+ <strong class="block text-2xl sm:text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">
  {{ $summary['avg_temp'] !== null ? number_format($summary['avg_temp'], 1) . '°C' : '--' }}
  <span class="text-sm font-semibold text-[#6B7280]">/ pH {{ $summary['avg_ph'] !== null ? number_format($summary['avg_ph'], 1) : '--' }}</span>
  </strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700">
+ <p class="text-xs text-[#6B7280] m-0">
  Tertinggi: {{ $summary['max_temp'] !== null ? number_format($summary['max_temp'], 1) . '°C' : '-' }}
- </span>
- </div>
+ </p>
  </div>
  </div>
 
@@ -217,7 +205,7 @@
  </span>
  </div>
 
- <div class="overflow-x-auto">
+ <div class="w-full max-w-full overflow-x-auto">
  <table class="min-w-full text-left text-xs text-[#111827]">
  <thead class="bg-[#FAFBFC] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
  <tr>

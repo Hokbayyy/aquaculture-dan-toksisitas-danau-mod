@@ -1,5 +1,5 @@
 <x-app-layout>
- <x-slot name="title">{{ $device->name }} ({{ $device->device_code }}) — Detail Perangkat</x-slot>
+ <x-slot name="title">{{ $device->name }} ({{ $device->device_code }}) - Detail Perangkat</x-slot>
 
  @php
  $formatMetric = function ($value, $decimals = 1, $suffix = '') {
@@ -59,8 +59,8 @@
  $deviceWqi = \App\Services\WaterQualityCalculator::evaluate($latestChartPoint ?? null);
  @endphp
 
- <div class="py-7" x-data="{ showMoreCharts: false, exportOpen: false }">
- <div class="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
+ <div class="py-7 w-full min-w-0" x-data="{ showMoreCharts: false, exportOpen: false }">
+ <div class="max-w-[1280px] w-full min-w-0 mx-auto px-4 sm:px-6 space-y-6">
 
  {{-- Pesan Sukses / Error --}}
  @if(session('success'))
@@ -89,9 +89,9 @@
  {{-- 1. Header Detail Perangkat (Gaya Referensi CoE STAS-RG) --}}
  <section class="bg-white rounded-2xl border border-[#E5ECE9] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
  <div class="space-y-2 min-w-0">
- <div class="flex flex-wrap items-center gap-2.5">
+ <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
  <span id="device-status-badge"
- class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $isDeviceOnline ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
+ class="inline-flex items-center gap-1.5 {{ $isDeviceOnline ? 'text-emerald-700' : 'text-amber-700' }}">
  <span class="w-2 h-2 rounded-full {{ $isDeviceOnline ? 'bg-emerald-600' : 'bg-amber-500' }}"></span>
  <span id="device-status-text">{{ $isDeviceOnline ? 'Alat Sensor Terhubung (Live)' : 'Perangkat Siaga' }}</span>
  </span>
@@ -203,14 +203,10 @@
  <i class="fa-solid fa-shield-heart text-sm"></i>
  </span>
  </div>
- <strong id="val-wqi-score" class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">
+ <strong id="val-wqi-score" class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">
  {{ $deviceWqi['has_data'] ? $deviceWqi['wqi'] : '--' }}<span class="text-sm font-semibold text-[#6B7280]">/100</span>
  </strong>
- <div>
- <span id="val-wqi-badge" class="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-md {{ $deviceWqi['badge_class'] }}">
- {{ $deviceWqi['category_label'] }}
- </span>
- </div>
+ <p id="val-wqi-badge" class="text-xs font-semibold text-[#15803D] m-0">{{ $deviceWqi['category_label'] }}</p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -220,12 +216,10 @@
  <i class="fa-solid fa-flask-vial text-sm"></i>
  </span>
  </div>
- <strong id="val-toxicity-score" class="block text-3xl font-extrabold mt-2.5 mb-2 {{ ($deviceWqi['toxicity_score'] ?? 0) > 50 ? 'text-red-600' : 'text-[#111827]' }}">
+ <strong id="val-toxicity-score" class="block text-3xl font-extrabold mt-2.5 mb-1.5 {{ ($deviceWqi['toxicity_score'] ?? 0) > 50 ? 'text-red-600' : 'text-[#111827]' }}">
  {{ $deviceWqi['has_data'] ? $deviceWqi['toxicity_score'] : '--' }}<span class="text-sm font-semibold text-[#6B7280]">/100</span>
  </strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700">Batas Bahaya &gt; 50</span>
- </div>
+ <p class="text-xs text-[#6B7280] m-0">Batas Bahaya &gt; 50</p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -235,10 +229,8 @@
  <i class="fa-regular fa-clock text-sm"></i>
  </span>
  </div>
- <strong id="val-hero-last-sync" class="block text-lg font-extrabold text-[#111827] mt-2.5 mb-2">{{ $latestSync }}</strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700">Sinkron Otomatis</span>
- </div>
+ <strong id="val-hero-last-sync" class="block text-lg font-extrabold text-[#111827] mt-2.5 mb-1.5">{{ $latestSync }}</strong>
+ <p class="text-xs text-[#6B7280] m-0">Sinkron Otomatis</p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -248,10 +240,8 @@
  <i class="fa-solid fa-database text-sm"></i>
  </span>
  </div>
- <strong id="val-total-readings" class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">{{ number_format($rowCount, 0, ',', '.') }}</strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">Data Tersimpan</span>
- </div>
+ <strong id="val-total-readings" class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">{{ number_format($rowCount, 0, ',', '.') }}</strong>
+ <p class="text-xs text-[#6B7280] m-0">Data Tersimpan</p>
  </div>
  </section>
 
@@ -299,7 +289,7 @@
  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg">Suhu Air</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Suhu Air</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Ideal: 20 – 30 °C</span>
  </div>
  <div id="val-water-temp" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -310,7 +300,7 @@
 
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">Kadar pH</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Kadar pH</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Ideal: 6,5 – 8,5</span>
  </div>
  <div id="val-ph" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -321,7 +311,7 @@
 
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-[#15803D] bg-[#ECFDF5] px-2.5 py-1 rounded-lg">Oksigen Terlarut (DO)</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Oksigen Terlarut (DO)</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Minimal: 5 mg/L</span>
  </div>
  <div id="val-do" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -332,7 +322,7 @@
 
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">Kekeruhan</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Kekeruhan</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Ideal: &lt; 5 NTU</span>
  </div>
  <div id="val-turbidity" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -346,7 +336,7 @@
  <div x-show="showMoreCharts" x-transition style="display: none;" class="grid grid-cols-1 md:grid-cols-2 gap-4">
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg">Konduktivitas Listrik (EC)</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Konduktivitas Listrik (EC)</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Batas normal: &lt; 0,005 S/m</span>
  </div>
  <div id="val-ec" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -357,7 +347,7 @@
 
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-pink-700 bg-pink-50 px-2.5 py-1 rounded-lg">Padatan Terlarut (TDS)</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Padatan Terlarut (TDS)</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Ideal: &lt; 500 ppm</span>
  </div>
  <div id="val-tds" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -368,7 +358,7 @@
 
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-lg">TDS Modifikasi (EC)</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">TDS Modifikasi (EC)</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Nilai turunan</span>
  </div>
  <div id="val-tds-ec-mod" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -379,7 +369,7 @@
 
  <article class="bg-white rounded-2xl border border-[#E5ECE9] p-5">
  <div class="flex items-center justify-between gap-2">
- <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">Potensial Redoks (ORP)</span>
+ <h3 class="text-xs font-bold text-[#111827] m-0">Potensial Redoks (ORP)</h3>
  <span class="text-[11px] font-medium text-[#6B7280]">Ideal: 100 – 500 mV</span>
  </div>
  <div id="val-orp" class="text-2xl font-extrabold text-[#0D2016] mt-2">
@@ -398,13 +388,8 @@
  <i class="fa-solid fa-sliders text-sm"></i>
  </span>
  <div>
- <div class="flex items-center gap-2 flex-wrap">
  <h2 class="text-sm sm:text-base font-bold text-[#111827] m-0">Kalibrasi Sensor</h2>
- <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border {{ $activeCalibration ? 'bg-[#ECFDF5] text-[#15803D] border-[#BBF7D0]' : 'bg-gray-100 text-[#6B7280] border-[#E5E7EB]' }}">
- {{ $activeCalibration ? 'Aktif sejak ' . $activeCalibration->calibrated_at->translatedFormat('d M Y') : 'Belum dikalibrasi' }}
- </span>
- </div>
- <p class="text-xs text-[#6B7280] mt-0.5 mb-0">Atur koreksi nilai pembacaan sensor jika diperlukan.</p>
+ <p class="text-xs text-[#6B7280] mt-0.5 mb-0">Atur koreksi nilai pembacaan sensor jika diperlukan ({{ $activeCalibration ? 'Aktif sejak ' . $activeCalibration->calibrated_at->translatedFormat('d M Y') : 'Belum dikalibrasi' }}).</p>
  </div>
  </div>
  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B6B2F]">
@@ -495,7 +480,7 @@
  </form>
  </div>
 
- <div class="overflow-x-auto">
+ <div class="w-full max-w-full overflow-x-auto">
  <table class="min-w-full text-left text-xs text-[#111827]">
  <thead class="bg-[#FAFBFC] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
  <tr>

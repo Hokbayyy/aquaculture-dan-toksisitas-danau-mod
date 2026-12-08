@@ -61,7 +61,7 @@ class MqttPublishTestCommand extends Command
         try {
             $mqtt = new MqttClient($host, $port, $clientId);
             $settings = (new ConnectionSettings)
-                ->setConnectTimeout(5);
+                ->setConnectTimeout(config('mqtt.timeout', 10));
 
             $username = config('mqtt.username');
             $password = config('mqtt.password');
@@ -70,6 +70,15 @@ class MqttPublishTestCommand extends Command
             }
             if (!empty($password) && trim($password) !== '') {
                 $settings->setPassword(trim($password));
+            }
+            if (config('mqtt.use_tls', false)) {
+                $settings->setUseTls(true);
+                $settings->setTlsVerifyPeer((bool) config('mqtt.tls_verify_peer', true));
+                $settings->setTlsVerifyPeerName((bool) config('mqtt.tls_verify_peer_name', true));
+                $caFile = config('mqtt.tls_ca_file');
+                if (!empty($caFile)) {
+                    $settings->setTlsCertificateAuthorityFile($caFile);
+                }
             }
 
             $mqtt->connect($settings, true);

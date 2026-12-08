@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
  <meta charset="UTF-8">
@@ -320,7 +320,7 @@
  </div>
  <div class="kop-title">
  <h1>SISTEM MONITORING KUALITAS AIR & TOKSISITAS PERAIRAN</h1>
- <h2>AQUASMART MONITOR — TELEMETRI IOT TERINTEGRASI</h2>
+ <h2>AQUASMART MONITOR - TELEMETRI IOT TERINTEGRASI</h2>
  <p>Laporan Resmi Pemantauan Mutu Perairan, Ekosistem Ikan, dan Indeks Toksisitas Danau</p>
  </div>
  <div style="width: 55px; text-align: right; font-size: 20px; color: #2563EB;">

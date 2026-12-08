@@ -1,5 +1,5 @@
 <x-app-layout>
- <x-slot name="title">Perangkat Saya — Manajemen Perangkat IoT & Kolam</x-slot>
+ <x-slot name="title">Perangkat Saya - Manajemen Perangkat IoT & Kolam</x-slot>
 
  @php
  $totalDevices = $devices->count();
@@ -10,8 +10,8 @@
  $waitingDevices = $devices->filter(fn ($d) => $d->readings->isEmpty())->count();
  @endphp
 
- <div class="py-7" x-data="{ search: '', showMqtt: false }">
- <div class="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
+ <div class="py-7 w-full min-w-0" x-data="{ search: '', showMqtt: false }">
+ <div class="max-w-[1280px] w-full min-w-0 mx-auto px-4 sm:px-6 space-y-6">
 
  {{-- Pesan Sukses --}}
  @if(session('success'))
@@ -47,11 +47,7 @@
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 sm:p-6 ">
  <div class="flex flex-wrap items-center justify-between gap-4">
  <div>
- <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
- <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
- <span>Manajemen Perangkat IoT</span>
- </span>
- <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] leading-tight mt-2.5 mb-0">
+ <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] leading-tight m-0">
  Perangkat Saya
  </h1>
  <p class="text-xs sm:text-sm text-[#6B7280] mt-1 mb-0">
@@ -115,10 +111,8 @@
  <i class="fa-solid fa-microchip text-sm"></i>
  </span>
  </div>
- <strong class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">{{ $totalDevices }}</strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">Unit Terdaftar</span>
- </div>
+ <strong class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">{{ $totalDevices }}</strong>
+ <p class="text-xs text-[#6B7280] m-0">Unit Terdaftar</p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -128,10 +122,8 @@
  <i class="fa-solid fa-signal text-sm"></i>
  </span>
  </div>
- <strong class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">{{ $activeDevices }}</strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700">Online Real-Time</span>
- </div>
+ <strong class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">{{ $activeDevices }}</strong>
+ <p class="text-xs text-[#6B7280] m-0">Online Real-Time</p>
  </div>
 
  <div class="bg-white rounded-2xl border border-[#E5ECE9] p-5 flex flex-col justify-between">
@@ -141,10 +133,8 @@
  <i class="fa-regular fa-clock text-sm"></i>
  </span>
  </div>
- <strong class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-2">{{ $waitingDevices }}</strong>
- <div>
- <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700">Siaga Koneksi</span>
- </div>
+ <strong class="block text-3xl font-extrabold text-[#111827] mt-2.5 mb-1.5">{{ $waitingDevices }}</strong>
+ <p class="text-xs text-[#6B7280] m-0">Siaga Koneksi</p>
  </div>
  </div>
 
@@ -182,7 +172,7 @@
  </button>
  </div>
  @else
- <div class="overflow-x-auto">
+ <div class="w-full max-w-full overflow-x-auto">
  <table class="min-w-full text-sm">
  <thead>
  <tr class="text-left text-xs uppercase tracking-wider text-[#6B7280] bg-[#FAFBFC] border-b border-[#E5E7EB]">
@@ -222,7 +212,7 @@
 
  <td class="px-6 py-4 whitespace-nowrap">
  <div class="inline-flex items-center gap-1.5">
- <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F1F3F5] text-[#4B5563] font-mono text-xs border border-[#E5E7EB]">
+ <span class="font-mono text-xs text-[#374151]">
  {{ $device->device_code }}
  </span>
  <button type="button"

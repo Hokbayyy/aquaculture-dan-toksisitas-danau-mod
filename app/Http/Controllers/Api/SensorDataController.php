@@ -51,7 +51,7 @@ class SensorDataController extends Controller
     }
 
     /**
-     * Latest reading across all devices — powers the public landing page live card.
+     * Latest reading across all devices - powers the public landing page live card.
      */
     public function latest()
     {

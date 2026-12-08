@@ -1,5 +1,5 @@
 @props([
- 'title' => 'Panel Admin — AquaSmart',
+ 'title' => 'Panel Admin - AquaSmart',
  'activeDock' => 'command',
  'isWorkspace' => false,
  'alertCount' => 0,
@@ -10,7 +10,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="csrf-token" content="{{ csrf_token() }}">
- <title>{{ $title }} — AquaSmart Admin</title>
+ <title>{{ $title }} - AquaSmart Admin</title>
 
  <link rel="icon" type="image/png" href="{{ asset('assets/images/logo.png') }}">
  <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +24,10 @@
  html, body {
  margin: 0;
  padding: 0;
+ width: 100%;
+ max-width: 100%;
  min-height: 100%;
+ overflow-x: clip;
  background: #0A140E;
  }
 
@@ -57,7 +60,9 @@
  --gd-dark-shadow: 8 16 11;
  --gd-panel-frost: 16px;
  inline-size: 100%;
+ max-inline-size: 100%;
  min-inline-size: 0;
+ overflow-x: clip;
  position: relative;
  isolation: isolate;
  min-block-size: 100svh;
@@ -145,6 +150,8 @@
 
  .gd-surround {
  inline-size: min(calc(100% - 48px), 1380px);
+ max-inline-size: 100%;
+ min-inline-size: 0;
  min-block-size: 100svh;
  margin-inline: auto;
  padding-block: 18px 18px;
@@ -173,6 +180,9 @@
  position: sticky;
  top: 12px;
  z-index: 30;
+ inline-size: 100%;
+ max-inline-size: 100%;
+ min-inline-size: 0;
  display: grid;
  grid-template-columns: minmax(0, 1fr) minmax(240px, 410px) minmax(0, 1fr);
  align-items: center;
@@ -187,7 +197,14 @@
  align-items: center;
  gap: 10px;
  min-inline-size: 0;
+ max-inline-size: 100%;
+ overflow: hidden;
  padding-inline-start: 3px;
+ }
+ .gd-brand > div {
+ min-inline-size: 0;
+ flex: 1 1 0%;
+ overflow: hidden;
  }
  .gd-logo {
  inline-size: 36px;
@@ -214,6 +231,9 @@
  font-weight: 800;
  text-transform: uppercase;
  color: var(--gd-ink);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
  }
  .gd-brand small {
  display: block;
@@ -221,6 +241,9 @@
  font-size: 10px;
  color: var(--gd-muted);
  font-weight: 600;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
  }
 
  .gd-ask {
@@ -332,6 +355,9 @@
  .gd-stage-wrap {
  position: relative;
  flex: 1;
+ inline-size: 100%;
+ max-inline-size: 100%;
+ min-inline-size: 0;
  display: flex;
  flex-direction: column;
  margin-block: 12px 0;
@@ -340,6 +366,10 @@
  position: relative;
  z-index: 1;
  flex: 1;
+ inline-size: 100%;
+ max-inline-size: 100%;
+ min-inline-size: 0;
+ overflow-x: clip;
  display: flex;
  flex-direction: column;
  color: var(--gd-ink);
@@ -361,8 +391,16 @@
  }
  .gd-stage-scroll {
  flex: 1;
+ inline-size: 100%;
+ max-inline-size: 100%;
+ min-inline-size: 0;
+ overflow-x: hidden;
  border-radius: inherit;
  padding: clamp(20px, 2.15vw, 35px) clamp(24px, 3.1vw, 48px) 52px;
+ }
+ .gd-stage-scroll > * {
+ min-inline-size: 0;
+ max-inline-size: 100%;
  }
 
  /* ---------- View Header ---------- */
@@ -1106,10 +1144,15 @@
  .gd-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  }
  @media (max-width: 760px) {
- .gd-surround { padding-top: 11px; padding-bottom: 84px; inline-size: calc(100% - 22px); }
- .gd-top { position: static; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; gap: 7px 10px; border-radius: 22px; }
- .gd-ask { grid-area: 2 / 1 / 3 / -1; min-block-size: 40px; }
- .gd-top-actions { grid-area: 1 / 2; }
+ .gd-surround { padding-top: 11px; padding-bottom: 106px; inline-size: calc(100% - 22px); max-inline-size: 100%; }
+ .gd-top { position: static; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; gap: 7px 8px; border-radius: 22px; }
+ .gd-brand { grid-area: 1 / 1; width: 100%; gap: 8px; padding-inline-start: 0; }
+ .gd-brand > div { width: 0; }
+ .gd-logo { inline-size: 34px; block-size: 34px; }
+ .gd-ask { grid-area: 2 / 1 / 3 / -1; min-block-size: 40px; min-inline-size: 0; }
+ .gd-top-actions { grid-area: 1 / 2; gap: 4px; flex-shrink: 0; }
+ .gd-top .gd-icon-button { min-inline-size: 34px; min-block-size: 34px; font-size: 13px; }
+ .gd-top-pill-link { min-inline-size: 34px; min-block-size: 34px; padding: 0; justify-content: center; }
  .gd-top-pill-link span { display: none; }
  .gd-stage { border-radius: 24px; }
  .gd-stage-scroll { padding: 16px 14px 24px; }
@@ -1120,22 +1163,44 @@
  .gd-lanes { grid-template-columns: 1fr; }
  .gd-dock-bottom {
  position: fixed;
- inset: auto 10px 10px 10px;
+ left: 10px;
+ right: 10px;
+ bottom: 10px;
+ top: auto;
+ inline-size: auto;
+ max-inline-size: calc(100vw - 20px);
  margin-top: 0;
  transform: none;
- justify-content: space-between;
+ display: grid;
+ grid-auto-flow: column;
+ grid-auto-columns: minmax(0, 1fr);
+ gap: 3px;
+ overflow: hidden;
  }
  .gd-dock-bottom a {
- flex: 1;
+ position: relative;
+ min-inline-size: 0;
+ width: 100%;
  flex-direction: column;
- gap: 2px;
- padding: 4px 6px;
- min-block-size: 48px;
+ justify-content: center;
+ align-items: center;
+ gap: 3px;
+ padding: 6px 4px;
+ min-block-size: 50px;
  font-size: 10px;
+ line-height: 1.1;
  }
  .gd-dock-bottom .gd-dock-text { display: none; }
- .gd-dock-bottom .gd-dock-short { display: inline; }
+ .gd-dock-bottom .gd-dock-short { display: inline; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
  .gd-footer { padding-top: 12px; }
+ }
+ @media (max-width: 420px) {
+ .gd-logo { inline-size: 32px; block-size: 32px; }
+ .gd-brand strong { font-size: 11px; letter-spacing: .12em; }
+ .gd-brand small { font-size: 9.5px; }
+ .gd-top-actions { gap: 3px; }
+ .gd-top .gd-icon-button,
+ .gd-top-pill-link { min-inline-size: 32px; min-block-size: 32px; font-size: 12px; }
  }
  @media (prefers-reduced-motion: reduce) {
  .gd-app *, .gd-app *::before, .gd-app *::after {
@@ -1249,7 +1314,7 @@
  </div>
  </main>
 
- {{-- Bottom Pill Dock --}}
+ {{-- Bottom Pill Dock (Desktop) & Meniscus Liquid Bar (Mobile) --}}
  <nav class="gd-dock gd-dock-bottom" id="gdDockBottom" aria-label="Navigasi Panel Admin">
  <span class="gd-dock-indicator" aria-hidden="true"></span>
  @foreach($dockItems as $item)
@@ -1264,16 +1329,15 @@
  </a>
  @endforeach
  </nav>
- </div>
 
- {{-- Footer --}}
- <footer class="gd-footer">
- <span>AquaSmart Monitor · CoE STAS-RG</span>
- <a href="{{ route('user.dashboard') }}">
- <span>Buka Dasbor Pemantauan Air</span>
- <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px;"></i>
- </a>
- </footer>
+ <x-meniscus-mobile-dock
+ id="gdAdminMeniscusDock"
+ :items="$dockItems"
+ :active="$activeDock"
+ :is-spa="$isWorkspace"
+ aria-label="Navigasi Mobile Panel Admin"
+ />
+ </div>
  </div>
 
  {{-- Quick Command / Search Modal --}}
@@ -1380,8 +1444,18 @@
  }
  syncDock(navId);
  });
+ if (window.gdSyncMeniscusDocks) {
+ window.gdSyncMeniscusDocks(activeId);
+ }
  };
 
+ const adminDockEl = document.getElementById('gdDockBottom');
+ if (adminDockEl && typeof ResizeObserver !== 'undefined') {
+ new ResizeObserver(() => window.gdSyncDocks()).observe(adminDockEl);
+ }
+ if (document.fonts && document.fonts.ready) {
+ document.fonts.ready.then(() => window.gdSyncDocks());
+ }
  window.addEventListener('load', () => window.gdSyncDocks());
  window.addEventListener('resize', () => window.gdSyncDocks());
  document.addEventListener('DOMContentLoaded', () => {

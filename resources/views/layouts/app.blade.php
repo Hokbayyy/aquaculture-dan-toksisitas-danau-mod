@@ -1,6 +1,5 @@
 @php
     $appUser = Auth::user();
-    $appDeviceCount = $appUser?->devices()->count() ?? 0;
     $isAdminUser = ($appUser->role ?? 'user') === 'admin';
     $appNotifCount = is_array($latestNotifications ?? null) ? count($latestNotifications) : 0;
 
@@ -15,7 +14,7 @@
 
     $dockItems = [
         ['id' => 'dashboard', 'label' => 'Command Center', 'short' => 'Dasbor', 'icon' => 'fa-table-cells-large', 'href' => route('user.dashboard')],
-        ['id' => 'devices', 'label' => 'Perangkat', 'short' => 'Perangkat', 'icon' => 'fa-wave-square', 'href' => route('devices.index'), 'badge' => $appDeviceCount],
+        ['id' => 'devices', 'label' => 'Perangkat', 'short' => 'Perangkat', 'icon' => 'fa-wave-square', 'href' => route('devices.index')],
         ['id' => 'reports', 'label' => 'Laporan', 'short' => 'Laporan', 'icon' => 'fa-chart-line', 'href' => route('user.reports')],
         ['id' => 'guide', 'label' => 'SOP & Panduan', 'short' => 'Panduan', 'icon' => 'fa-book-open', 'href' => route('user.guide')],
     ];
@@ -31,8 +30,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ isset($title) ? $title . ' — ' . config('app.name', 'AquaSmart Monitor') : (config('app.name', 'AquaSmart Monitor') . ' — Real-Time IoT Water Quality Intelligence | CoE STAS-RG') }}</title>
-    <meta name="description" content="{{ $metaDescription ?? 'AquaSmart Monitor — Platform pemantauan kualitas air real-time berbasis IoT dan AI dari CoE STAS-RG.' }}">
+    <title>{{ isset($title) ? $title . ' - ' . config('app.name', 'AquaSmart Monitor') : (config('app.name', 'AquaSmart Monitor') . ' - Real-Time IoT Water Quality Intelligence | CoE STAS-RG') }}</title>
+    <meta name="description" content="{{ $metaDescription ?? 'AquaSmart Monitor - Platform pemantauan kualitas air real-time berbasis IoT dan AI dari CoE STAS-RG.' }}">
     <meta name="author" content="Center of Excellence STAS-RG">
     <link rel="icon" type="image/png" href="{{ asset('assets/images/logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/images/logo.png') }}">
@@ -50,7 +49,10 @@
         html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            max-width: 100%;
             min-height: 100%;
+            overflow-x: clip;
             background: #0A140E;
         }
 
@@ -85,7 +87,9 @@
             --gd-focus: #4ADE80;
             --gd-panel-frost: 16px;
             inline-size: 100%;
+            max-inline-size: 100%;
             min-inline-size: 0;
+            overflow-x: clip;
             position: relative;
             isolation: isolate;
             min-block-size: 100svh;
@@ -171,6 +175,8 @@
 
         .gd-surround {
             inline-size: min(calc(100% - 48px), 1380px);
+            max-inline-size: 100%;
+            min-inline-size: 0;
             min-block-size: 100svh;
             margin-inline: auto;
             padding-block: 18px 18px;
@@ -199,6 +205,9 @@
             position: sticky;
             top: 12px;
             z-index: 30;
+            inline-size: 100%;
+            max-inline-size: 100%;
+            min-inline-size: 0;
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(240px, 430px) minmax(0, 1fr);
             align-items: center;
@@ -213,7 +222,14 @@
             align-items: center;
             gap: 10px;
             min-inline-size: 0;
+            max-inline-size: 100%;
+            overflow: hidden;
             padding-inline-start: 3px;
+        }
+        .gd-brand > div {
+            min-inline-size: 0;
+            flex: 1 1 0%;
+            overflow: hidden;
         }
         .gd-logo {
             inline-size: 36px;
@@ -236,6 +252,9 @@
             font-weight: 800;
             text-transform: uppercase;
             color: var(--gd-ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .gd-brand small {
             display: block;
@@ -326,6 +345,9 @@
         .gd-stage-wrap {
             position: relative;
             flex: 1;
+            inline-size: 100%;
+            max-inline-size: 100%;
+            min-inline-size: 0;
             display: flex;
             flex-direction: column;
             margin-block: 12px 0;
@@ -334,6 +356,10 @@
             position: relative;
             z-index: 1;
             flex: 1;
+            inline-size: 100%;
+            max-inline-size: 100%;
+            min-inline-size: 0;
+            overflow-x: clip;
             display: flex;
             flex-direction: column;
             color: var(--gd-ink);
@@ -355,8 +381,16 @@
         }
         .gd-stage-scroll {
             flex: 1;
+            inline-size: 100%;
+            max-inline-size: 100%;
+            min-inline-size: 0;
+            overflow-x: hidden;
             border-radius: inherit;
             padding: clamp(20px, 2.15vw, 32px) clamp(24px, 3vw, 46px) 52px;
+        }
+        .gd-stage-scroll > * {
+            min-inline-size: 0;
+            max-inline-size: 100%;
         }
 
         /* ---------- Shared Glassy Command Center Tokens ---------- */
@@ -731,7 +765,10 @@
         }
         .gd-app:not(.gd-light) .gd-stage .bg-\[\#F8FAF9\],
         .gd-app:not(.gd-light) .gd-stage .bg-\[\#F8F9FA\],
+        .gd-app:not(.gd-light) .gd-stage .bg-\[\#F4F9F6\],
         .gd-app:not(.gd-light) .gd-stage .bg-\[\#F3F6F5\],
+        .gd-app:not(.gd-light) .gd-stage .bg-\[\#F3F4F6\],
+        .gd-app:not(.gd-light) .gd-stage .bg-\[\#F0F7F2\],
         .gd-app:not(.gd-light) .gd-stage .bg-\[\#FAFBFC\],
         .gd-app:not(.gd-light) .gd-stage .bg-\[\#F9FAFB\],
         .gd-app:not(.gd-light) .gd-stage .bg-gray-50,
@@ -744,6 +781,7 @@
             color: var(--gd-ink) !important;
         }
         .gd-app:not(.gd-light) .gd-stage .text-\[\#111827\],
+        .gd-app:not(.gd-light) .gd-stage .text-\[\#0D2016\],
         .gd-app:not(.gd-light) .gd-stage .text-gray-900,
         .gd-app:not(.gd-light) .gd-stage .text-gray-800,
         .gd-app:not(.gd-light) .gd-stage .aq-profile-intro h1,
@@ -765,15 +803,30 @@
         .gd-app:not(.gd-light) .gd-stage .aq-profile-field label { color: var(--gd-muted) !important; }
         .gd-app:not(.gd-light) .gd-stage .border-\[\#E5ECE9\],
         .gd-app:not(.gd-light) .gd-stage .border-\[\#EEF2F0\],
+        .gd-app:not(.gd-light) .gd-stage .border-\[\#DCE6E0\],
         .gd-app:not(.gd-light) .gd-stage .border-\[\#D8E2DD\],
         .gd-app:not(.gd-light) .gd-stage .border-\[\#E5E7EB\],
+        .gd-app:not(.gd-light) .gd-stage .border-\[\#F0F1F3\],
         .gd-app:not(.gd-light) .gd-stage .border-gray-200,
-        .gd-app:not(.gd-light) .gd-stage .border-gray-100 { border-color: var(--gd-line) !important; }
+        .gd-app:not(.gd-light) .gd-stage .border-gray-100,
+        .gd-app:not(.gd-light) .gd-stage .divide-\[\#E5E7EB\] > :not([hidden]) ~ :not([hidden]),
+        .gd-app:not(.gd-light) .gd-stage .divide-\[\#F0F1F3\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--gd-line) !important; }
         .gd-app:not(.gd-light) .gd-stage input:not([type="checkbox"]):not([type="radio"]),
         .gd-app:not(.gd-light) .gd-stage select,
         .gd-app:not(.gd-light) .gd-stage textarea {
             background-color: var(--gd-inner) !important;
             border-color: var(--gd-rim) !important;
+            color: var(--gd-ink) !important;
+        }
+        .gd-app:not(.gd-light) .gd-stage input:not([type="checkbox"]):not([type="radio"]):focus,
+        .gd-app:not(.gd-light) .gd-stage select:focus,
+        .gd-app:not(.gd-light) .gd-stage textarea:focus {
+            background-color: var(--gd-raised) !important;
+            border-color: var(--gd-teal) !important;
+            color: var(--gd-ink) !important;
+        }
+        .gd-app:not(.gd-light) .gd-stage select option {
+            background-color: var(--gd-surface) !important;
             color: var(--gd-ink) !important;
         }
         .gd-app:not(.gd-light) .gd-stage .bg-\[\#1B6B2F\],
@@ -821,7 +874,8 @@
             border-color: var(--gd-line) !important;
             color: var(--gd-ink) !important;
         }
-        .gd-app:not(.gd-light) .gd-stage .border-\[\#BBF7D0\] { border-color: rgba(74, 222, 128, 0.34) !important; }
+        .gd-app:not(.gd-light) .gd-stage .border-\[\#BBF7D0\],
+        .gd-app:not(.gd-light) .gd-stage .border-\[\#BBEABE\] { border-color: rgba(74, 222, 128, 0.34) !important; }
         .gd-app:not(.gd-light) .gd-stage .border-amber-100,
         .gd-app:not(.gd-light) .gd-stage .border-amber-200 { border-color: rgba(251, 191, 36, 0.34) !important; }
         .gd-app:not(.gd-light) .gd-stage .border-red-100,
@@ -841,12 +895,39 @@
         .gd-app:not(.gd-light) .gd-stage .text-amber-600,
         .gd-app:not(.gd-light) .gd-stage .text-amber-700,
         .gd-app:not(.gd-light) .gd-stage .text-amber-800 { color: #FCD34D !important; }
+        .gd-app:not(.gd-light) .gd-stage .text-\[\#0C4A6E\],
         .gd-app:not(.gd-light) .gd-stage .text-sky-700,
         .gd-app:not(.gd-light) .gd-stage .text-sky-800,
         .gd-app:not(.gd-light) .gd-stage [class*="text-sky-900"],
         .gd-app:not(.gd-light) .gd-stage .text-blue-700,
         .gd-app:not(.gd-light) .gd-stage .text-blue-900,
         .gd-app:not(.gd-light) .gd-stage .text-blue-950 { color: #BAE6FD !important; }
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-[#F9FAFB]"]:hover,
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-[#F8FAF9]"]:hover,
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-[#FAFBFC]"]:hover,
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-[#F0F7F2]"]:hover,
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-gray-50"]:hover,
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-gray-100"]:hover,
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-white"]:hover {
+            background-color: var(--gd-raised) !important;
+            color: var(--gd-ink) !important;
+        }
+        .gd-app:not(.gd-light) .gd-stage tr:hover td {
+            background-color: rgba(34, 197, 94, 0.08) !important;
+        }
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-[#ECFDF5]"]:hover,
+        .gd-app:not(.gd-light) .gd-stage .group:hover [class*="group-hover:bg-[#ECFDF5]"] {
+            background-color: rgba(16, 185, 129, 0.22) !important;
+            color: var(--gd-teal) !important;
+        }
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:bg-red-50"]:hover {
+            background-color: rgba(239, 68, 68, 0.22) !important;
+            border-color: rgba(248, 113, 113, 0.55) !important;
+            color: #FCA5A5 !important;
+        }
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:text-[#111827]"]:hover { color: var(--gd-ink) !important; }
+        .gd-app:not(.gd-light) .gd-stage [class*="hover:text-[#1B6B2F]"]:hover,
+        .gd-app:not(.gd-light) .gd-stage .group:hover [class*="group-hover:text-[#1B6B2F]"] { color: var(--gd-teal) !important; }
 
         @media (max-width: 1080px) {
             .gd-surround { inline-size: calc(100% - 36px); }
@@ -857,20 +938,66 @@
             .gd-command-grid > .gd-activity { grid-column: 1 / -1; }
         }
         @media (max-width: 760px) {
-            .gd-surround { padding-top: 11px; padding-bottom: 84px; inline-size: calc(100% - 22px); }
-            .gd-top { position: static; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; gap: 7px 10px; border-radius: 22px; }
-            .gd-ask { grid-area: 2 / 1 / 3 / -1; min-block-size: 40px; }
-            .gd-top-actions { grid-area: 1 / 2; }
+            .gd-surround { padding-top: 11px; padding-bottom: 106px; inline-size: calc(100% - 22px); max-inline-size: 100%; }
+            .gd-top { position: static; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; gap: 7px 8px; border-radius: 22px; }
+            .gd-brand { grid-area: 1 / 1; width: 100%; gap: 8px; padding-inline-start: 0; }
+            .gd-brand > div { width: 0; }
+            .gd-logo { inline-size: 34px; block-size: 34px; }
+            .gd-ask { grid-area: 2 / 1 / 3 / -1; min-block-size: 40px; min-inline-size: 0; }
+            .gd-top-actions { grid-area: 1 / 2; gap: 4px; flex-shrink: 0; }
+            .gd-top .gd-icon-button { min-inline-size: 34px; min-block-size: 34px; font-size: 13px; }
             .gd-stage { border-radius: 24px; }
             .gd-stage-scroll { padding: 16px 14px 24px; }
             .gd-view-head { align-items: flex-start; flex-direction: column; gap: 10px; }
             .gd-command-grid { grid-template-columns: minmax(0, 1fr); }
             .gd-command-side, .gd-command-grid > .gd-activity { grid-column: 1; }
-            .gd-dock-bottom { position: fixed; inset: auto 10px 10px 10px; margin-top: 0; transform: none; justify-content: space-between; }
-            .gd-dock-bottom a { flex: 1; flex-direction: column; gap: 2px; padding: 4px 6px; min-block-size: 48px; font-size: 10px; }
+            .gd-dock-bottom {
+                position: fixed;
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                top: auto;
+                inline-size: auto;
+                max-inline-size: calc(100vw - 20px);
+                margin-top: 0;
+                transform: none;
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: minmax(0, 1fr);
+                gap: 3px;
+                overflow: hidden;
+            }
+            .gd-dock-bottom a {
+                position: relative;
+                min-inline-size: 0;
+                width: 100%;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 3px;
+                padding: 6px 4px;
+                min-block-size: 50px;
+                font-size: 10px;
+                line-height: 1.1;
+            }
+            .gd-dock-bottom .gd-dock-badge {
+                position: absolute;
+                top: 3px;
+                right: 8px;
+                font-size: 9px;
+                padding: 0 5px;
+                line-height: 1.35;
+            }
             .gd-dock-bottom .gd-dock-text { display: none; }
-            .gd-dock-bottom .gd-dock-short { display: inline; }
+            .gd-dock-bottom .gd-dock-short { display: inline; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
             .gd-footer { padding-top: 12px; }
+        }
+        @media (max-width: 420px) {
+            .gd-logo { inline-size: 32px; block-size: 32px; }
+            .gd-brand strong { font-size: 11px; letter-spacing: .12em; }
+            .gd-brand small { font-size: 9.5px; }
+            .gd-top-actions { gap: 3px; }
+            .gd-top .gd-icon-button { min-inline-size: 32px; min-block-size: 32px; font-size: 12px; }
         }
     </style>
 </head>
@@ -971,21 +1098,17 @@
                             <i class="fa-solid {{ $item['icon'] }}" aria-hidden="true"></i>
                             <span class="gd-dock-text" aria-hidden="true">{{ $item['label'] }}</span>
                             <span class="gd-dock-short" aria-hidden="true">{{ $item['short'] }}</span>
-                            @if (!empty($item['badge']))
-                                <span class="gd-dock-badge">{{ $item['badge'] }}</span>
-                            @endif
                         </a>
                     @endforeach
                 </nav>
-            </div>
 
-            <footer class="gd-footer">
-                <span>AquaSmart Monitor · CoE STAS-RG</span>
-                <a href="{{ route('devices.index') }}">
-                    <span>Kelola Perangkat IoT</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px;"></i>
-                </a>
-            </footer>
+                <x-meniscus-mobile-dock
+                    id="gdUserMeniscusDock"
+                    :items="$dockItems"
+                    :active="$activeDock"
+                    aria-label="Navigasi Mobile Workspace"
+                />
+            </div>
         </div>
 
         {{-- Quick Command / Search Modal --}}
@@ -1085,6 +1208,13 @@
                 syncDock('gdUserDockBottom');
             };
 
+            const dockEl = document.getElementById('gdUserDockBottom');
+            if (dockEl && typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => window.gdSyncUserDocks()).observe(dockEl);
+            }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => window.gdSyncUserDocks());
+            }
             window.addEventListener('load', () => window.gdSyncUserDocks());
             window.addEventListener('resize', () => window.gdSyncUserDocks());
             document.addEventListener('DOMContentLoaded', () => setTimeout(() => window.gdSyncUserDocks(), 60));

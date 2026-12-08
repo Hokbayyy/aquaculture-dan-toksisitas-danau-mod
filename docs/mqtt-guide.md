@@ -11,7 +11,8 @@ Sistem AquaSmart Monitor mendengarkan dua skema topik:
 | Topik | Deskripsi | Arah | Format Payload |
 |---|---|---|---|
 | `toksisitas/sensor-data` | Topik umum terpadu | ESP32 ➔ Server | JSON (wajib `device_code`) |
-| `toksisitas/devices/{device_code}/telemetry` | Topik individual per-perangkat | ESP32 ➔ Server | JSON |
+| `toksisitas/devices/{device_code}/telemetry` | Topik individual per-perangkat (Heltec LoRa Gateway) | ESP32 ➔ Server | JSON |
+| `toksisitas/devices/{device_code}/status` | Topik status koneksi LWT gateway (`online` / `offline`) | ESP32 ➔ Server | String (`online`/`offline`) |
 | `toksisitas/devices/{device_code}/command` | Topik perintah/kontrol ke mikrokontroler (opsional) | Server ➔ ESP32 | JSON |
 
 ---
@@ -57,31 +58,33 @@ Pengaturan ada di file `.env` dan `config/mqtt.php`:
 MQTT_HOST=broker.example.com
 MQTT_PORT=1883
 MQTT_USE_TLS=false
+MQTT_TLS_VERIFY_PEER=true
 MQTT_CLIENT_ID=aquasmart-server
 MQTT_USERNAME=
 MQTT_PASSWORD=
 MQTT_TOPIC_TELEMETRY=toksisitas/sensor-data
 MQTT_TOPIC_DEVICE_WILDCARD=toksisitas/devices/+/telemetry
+MQTT_TOPIC_STATUS_WILDCARD=toksisitas/devices/+/status
 ```
 
-> **Catatan Firmware (`firmware/heltec_master/HELTEC_MASTER.ino`):** Pastikan konstanta `MQTT_HOST`, `MQTT_PORT`, `MQTT_USE_TLS`, `MQTT_USER`, dan `MQTT_PASS` pada kode ESP32 sesuai dengan konfigurasi broker di atas (termasuk broker produksi untuk `https://dev-aquaculture.stas-rg.com`).
+> **Catatan Firmware (`firmware/lora_gateway/LORA_GATEWAY_MQTT.ino` & `firmware/heltec_master/HELTEC_MASTER.ino`):** Pastikan `MQTT_HOST`, `MQTT_PORT`, `MQTT_USE_TLS`, `MQTT_USER`, dan `MQTT_PASS` pada kode ESP32 sesuai dengan broker produksi yang sama dengan `.env`, serta `DEVICE_CODE` (`DEV-9TQZXJVL`) sudah didaftarkan di menu **Perangkat** pada Web Dashboard.
 
 ---
 
 ## 4. Menjalankan MQTT Subscriber Daemon
 
-Jalankan perintah Artisan berikut di terminal server untuk mendengarkan data dari perangkat:
+Jalankan perintah Artisan berikut di terminal server (atau melalui [deploy/supervisor-aquasmart.conf](../deploy/supervisor-aquasmart.conf) di produksi) untuk mendengarkan data dari perangkat:
 
 ```bash
 php artisan mqtt:subscribe
 ```
 
 Perintah ini akan:
-1. Terhubung ke broker MQTT.
-2. Melakukan subscribe ke topik `toksisitas/sensor-data` dan `toksisitas/devices/+/telemetry`.
-3. Menerapkan kalibrasi sensor otomatis sesuai profil kalibrasi aktif perangkat.
+1. Terhubung ke broker MQTT (mendukung TLS dan auto-reconnect otomatis jika broker terputus).
+2. Melakukan subscribe ke topik `toksisitas/sensor-data`, `toksisitas/devices/+/telemetry`, dan status gateway `toksisitas/devices/+/status`.
+3. Menormalisasi nilai error sensor (`-999` / `null`), menerapkan kalibrasi aktif perangkat, dan menghitung skor `risk_level` / WQI otomatis.
 4. Menyimpan data ke tabel `sensor_readings` dan `water_quality_readings`.
-5. Menghitung Water Quality Index (WQI) dan mencetak status ke terminal secara real-time.
+5. Menyiarkan pembaruan real-time ke browser via Laravel Reverb WebSockets.
 
 ---
 
